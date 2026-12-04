@@ -6,7 +6,7 @@
   /* الوضع النهاري/الليلي يتبع إعداد الثيم «حسب جهاز الزائر»، والألوان معرّفة في CSS للحالتين */
 
   /* 2) المنتجات (من متجر سلة) */
-  var STORE = '855037217', PAY = 'https://fxxr-store.com/ar/payment/p', CK = 'fxShop3';
+  var STORE = '855037217', PAY = 'https://fxxr-store.com/ar/payment/p', CK = 'fxShop4';
   var PKG = ['1249359841', '552199191'];
   var SNAP = ['719210863', '703517182', '993603223', '1954080050', '451601276', '492165119'];
   var TIGER = ['1043306794', '275516734', '1008094008', '442350786'];
@@ -23,10 +23,12 @@
   var PRODS = null, loading = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
   function num(v) { if (v && typeof v === 'object') v = v.amount; v = parseFloat(v); return isNaN(v) ? 0 : v; }
   function norm(p) {
     var price = num(p.price), reg = num(p.regular_price), sale = num(p.sale_price);
     if (sale && sale < price) price = sale;
+    price = Math.round(price * 100) / 100; reg = Math.round(reg * 100) / 100;
     return { id: String(p.id), name: p.name || '', price: price || num(p.old) || 0, old: Math.max(reg, num(p.old)) > price ? Math.max(reg, num(p.old)) : 0,
       img: (p.image && p.image.url) || (p.thumbnail) || '', desc: p.description || '', out: p.is_out_of_stock === true || p.status === 'out' || p.is_available === false, url: PAY + p.id };
   }
@@ -140,7 +142,8 @@
   /* 4) نافذة المنتج + الشراء في سفاري */
   var SH = null;
   function clean(html) {
-    var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+    html = String(html || ''); if (!/<(p|br|ul|li|div|h\d)\b/i.test(html)) html = html.replace(/\r?\n/g, '<br>');
+    var doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
     var OK = { P: 1, BR: 1, UL: 1, OL: 1, LI: 1, B: 1, STRONG: 1, EM: 1, H1: 1, H2: 1, H3: 1, H4: 1, SPAN: 1, DIV: 1, IMG: 1 };
     (function walk(n) {
       [].slice.call(n.children).forEach(function (c) {
@@ -171,7 +174,7 @@
         var b = e.target.closest('[data-pay]'); if (b) { e.preventDefault(); openPay(b.getAttribute('data-pay')); }
       });
     }
-    var save = p.old && p.old > p.price ? '<div class="sh-old"><s>' + p.old + ' ر.س</s><em>وفّرت ' + (p.old - p.price) + ' ر.س</em></div>' : '';
+    var save = p.old && p.old > p.price ? '<div class="sh-old"><s>' + p.old + ' ر.س</s><em>وفّرت ' + fmt(p.old - p.price) + ' ر.س</em></div>' : '';
     SH.innerHTML = '<div class="sh-bg"></div><div class="sh" role="dialog" aria-modal="true" aria-label="' + esc(L.t) + '"><div class="sh-grab"></div><button type="button" class="sh-x" aria-label="إغلاق">✕</button>' +
       '<div class="sh-top"><img class="sh-ic" src="' + esc(p.img) + '" alt=""><div class="sh-nm"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small>' +
       '<div class="sh-buyrow">' + (p.out ? '<span class="fs-get sh-buy off">نفدت</span>' : '<span class="fs-get sh-buy" data-pay="' + esc(p.url) + '">شراء</span>') + save + '</div></div></div>' +
