@@ -3,19 +3,7 @@
   if (window.__fxIOS) return; window.__fxIOS = true;
   var H = document.documentElement;
 
-  /* 1) نهاري/ليلي حسب إعداد الجوال */
-  var MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var busy = false;
-  function applyMode() {
-    if (busy) return; busy = true;
-    var dark = MQ ? MQ.matches : true;
-    H.classList.toggle('dark', dark); H.classList.toggle('theme-dark', dark); H.classList.toggle('fx-light', !dark);
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#000000' : '#FFFFFF');
-    busy = false;
-  }
-  applyMode();
-  if (MQ) { if (MQ.addEventListener) MQ.addEventListener('change', applyMode); else if (MQ.addListener) MQ.addListener(applyMode); }
-  new MutationObserver(function () { var dark = MQ ? MQ.matches : true; if (H.classList.contains('dark') !== dark) applyMode(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+  /* الوضع النهاري/الليلي يتبع إعداد الثيم «حسب جهاز الزائر»، والألوان معرّفة في CSS للحالتين */
 
   /* 2) المنتجات (من متجر سلة) */
   var STORE = '855037217', PAY = 'https://fxxr-store.com/ar/payment/p', CK = 'fxShop1';
@@ -103,9 +91,51 @@
     load().then(function () { box.innerHTML = shopHTML(); });
   }
   var pend = false;
-  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; mount(); }); }).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('popstate', function () { setTimeout(mount, 50); });
+  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; mount(); mountHome(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('popstate', function () { setTimeout(function () { mount(); mountHome(); }, 50); });
   mount();
+
+
+  /* 5) الصفحة الرئيسية: الباقات + التطبيقات المختارة */
+  var HAPPS = {"trend": [["a1df4709-5f5b-43eb-832f-441311718f33", "Snap FXR", "https://fxr-plus.com/storage/bc0cb044-543a-4a63-b09d-a91ffa1fd3c4/d1d64ce2-ebe6-4edb-b6c1-3d4458222b08.png", "سناب بمزايا فكسر الحصرية"], ["a1ed32ad-fe31-4eed-9cdc-9a77e440d593", "TikTok LRD", "https://fxr-plus.com/storage/86cfd6e7-84ae-4609-bc5d-c0acde590153/1.jpg", "حفظ الفيديو بدون علامة مائية"], ["a1db763b-9e42-427b-ba9d-c9f37b5a1149", "YouTube DLEasy", "https://fxr-plus.com/storage/d58c4cbd-dc42-46bd-b922-b0a870010fbc/512x512bb.jpg", "تنزيل الفيديوهات وبدون إعلانات"], ["a3377b13-3b46-4ab3-a431-414a9bdb818a", "INSTA BEEGRAM", "https://fxr-plus.com/storage/18df0c88-cc57-4d46-8f74-223d43fb0d50/Instagram-1024.png", "وضع الشبح وتحميل بجودة عالية"], ["a1fff0a2-473d-49c3-a130-cca9dff13d6a", "Locket LRD", "https://fxr-plus.com/storage/e15bbe30-b6af-4af8-9430-417363bc858d/512x512bb.jpg", "رفع الصور من ألبوم الكاميرا"], ["a1f791eb-a42f-4f2d-a06f-7f3577170ddb", "YouTube LRD", "https://fxr-plus.com/storage/75e5d85d-3174-4cdd-9012-b2966c70abd8/512x512bb.jpg", "تشغيل في الخلفية وبدون إعلانات"]], "tools": [["a1db779f-35d0-494b-a03d-5bf971b7385f", "TikTok DLEasy", "https://fxr-plus.com/storage/7122789a-53e4-4bb7-b003-167de33fa848/512x512bb.jpg", "تنزيل الفيديوهات بدون علامة مائية"], ["a1db7734-80e0-42f6-8f35-5f4da43a818c", "Instagram DLEasy", "https://fxr-plus.com/storage/5c1954e3-4f41-42c9-9822-25bc5748b858/512x512bb.jpg", "تنزيل الصور والفيديوهات والستوري"], ["a1db763b-9e42-427b-ba9d-c9f37b5a1149", "YouTube DLEasy", "https://fxr-plus.com/storage/d58c4cbd-dc42-46bd-b922-b0a870010fbc/512x512bb.jpg", "تنزيل الفيديوهات بجودات متعددة"], ["a1db7605-1fbc-46b8-be27-64c54c53d8f1", "Twitter DLEasy", "https://fxr-plus.com/storage/78863b1c-d807-444a-8b3e-18204d206f0c/512x512bb.jpg", "تنزيل الفيديوهات من العام والخاص"], ["a1df4709-5f5b-43eb-832f-441311718f33", "Snap FXR", "https://fxr-plus.com/storage/bc0cb044-543a-4a63-b09d-a91ffa1fd3c4/d1d64ce2-ebe6-4edb-b6c1-3d4458222b08.png", "سناب بمزايا فكسر الحصرية"], ["a207aa2a-0555-471a-9de2-68778d71e682", "كملنا - Kammelna", "https://fxr-plus.com/storage/644f3d0e-617b-4aff-9513-710654212556/512x512bb.jpg", "لعب بلا حدود وبدون إعلانات"], ["a1b21ca3-7c72-4b09-8a2d-3e4f31bf630d", "نمبر بوك السعودية", "https://fxr-plus.com/storage/8c1438b0-9b2e-40a8-90f2-4c95017ea8a6/512x512bb.jpg", "اكتشف الأرقام والأسماء بسهولة"], ["a1b24793-9941-4f06-90f9-55c6fcfa0b7b", "Twitter Sy", "https://fxr-plus.com/storage/1fa6b26c-6668-4b1f-8a49-d1d731478548/512x512bb.jpg", "تحميل الوسائط بالجودة اللي تبيها"], ["a1ed32ad-fe31-4eed-9cdc-9a77e440d593", "TikTok LRD", "https://fxr-plus.com/storage/86cfd6e7-84ae-4609-bc5d-c0acde590153/1.jpg", "حفظ الفيديو بدون علامة مائية"], ["a2a83fad-18e7-43f6-ac55-4fa3a8eddbb1", "X NeoFreeBird", "https://fxr-plus.com/storage/75ef1352-9e88-4576-ba6b-3abce6cc270a/512x512bb.jpg", "نسخة معدلة من BHTwitter"], ["a1e1d037-12ca-4f7b-a7a7-6ba99ce62c3a", "WhatsApp Messenger", "https://fxr-plus.com/storage/aa48d605-9bf5-49b6-8c6b-b93474c9aeb2/512x512bb.jpg", "أداة Watusi: إخفاء متصل الآن والكتابة"], ["a1b2088b-0d86-4d96-b143-ae9dd2f5839b", "Aloha VPN", "https://fxr-plus.com/storage/96ae94c3-e8e1-4007-89bd-9417fd539b37/512x512bb.jpg", "لتصفح المواقع المحجوبة"]], "films": [["a1b242dc-782f-4f5a-a89f-84fc4be9f7e6", "FlixHub Ultimate", "https://fxr-plus.com/default-app-icon.png", "الأفلام والمسلسلات بدون إعلانات"], ["a1b242dd-fbfe-4c23-8b8e-19c16054a579", "Wide", "https://fxr-plus.com/storage/e8f42bed-a75e-445f-ac8d-2ff766ed60e2/512x512bb.jpg", "المسلسلات والأفلام بدون إعلانات"], ["a1b242df-72f0-426d-a50a-ddf7c28ea94b", "Flicstools", "https://fxr-plus.com/default-app-icon.png", "الأفلام والمسلسلات بدون إعلانات"]]};
+  function appRow(a) {
+    return '<a class="fh-app" href="/ri/' + a[0] + '" data-fhapp="' + a[0] + '"><img class="fs-ic" src="' + esc(a[2]) + '" alt="" loading="lazy">' +
+      '<div class="fs-tx"><b>' + esc(a[1]) + '</b><small>' + esc(a[3]) + '</small></div><span class="fs-get">عرض</span></a>';
+  }
+  function appShelf(title, sub, list) {
+    var cols = '';
+    for (var i = 0; i < list.length; i += 3) cols += '<div class="fh-col">' + list.slice(i, i + 3).map(appRow).join('') + '</div>';
+    return '<div class="fs-sec"><div class="fs-h"><h3>' + title + '</h3>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="fh-shelf" dir="rtl">' + cols + '</div></div>';
+  }
+  function pkgTile(id, cls, name, count) {
+    var p = (PRODS || []).filter(function (x) { return x.id === id; })[0] || {};
+    return '<div class="fh-pkg ' + cls + '" data-fsp="' + id + '"><small>' + name + '</small><b>نسخة ' + count + ' تطبيق</b>' +
+      '<div class="fh-pkb">' + (p.out ? '<span class="fs-get off">نفدت</span>' : '<span class="fs-get">' + (p.price || '') + '<small>ر.س</small></span>') +
+      (p.old ? '<s>' + p.old + '</s>' : '') + '</div></div>';
+  }
+  function homeHTML() {
+    return '<div class="fs-sec fh-pkgs-sec"><div class="fs-h"><h3>باقات البلس</h3><span>اشتراك سنة</span></div><div class="fh-pkgs">' +
+      pkgTile('1249359841', 'royal', 'الباقة الملكية 👑', '11,000') + pkgTile('552199191', 'silver', 'الباقة الفضية 🥈', '5,000') + '</div></div>' +
+      appShelf('التطبيقات الرائجة', 'هنا اكثر التطبيقات تحميلا', HAPPS.trend) +
+      appShelf('ادوات اخرى', '', HAPPS.tools) +
+      appShelf('افلام', '', HAPPS.films);
+  }
+  function isHome() { return /\/subscribers-hub\/home/.test(location.pathname); }
+  function mountHome() {
+    if (!isHome()) return;
+    var pg = document.querySelector('.page.page-current') || document.querySelector('.page'); if (!pg) return;
+    var pc = pg.querySelector('.page-content'); if (!pc || pc.querySelector('#fx-home')) return;
+    var box = document.createElement('div'); box.id = 'fx-home'; box.className = 'fx-shopish';
+    var ban = pc.querySelector('.banners-section'), title = pc.querySelector('.iappcloud-page-title');
+    var after = ban || title;
+    if (after && after.nextSibling) pc.insertBefore(box, after.nextSibling); else pc.appendChild(box);
+    /* نخفي «مختارة لك» العشوائية، والباقي يبقى تحت */
+    [].forEach.call(pc.querySelectorAll('.iappcloud-block-title'), function (t) {
+      if (/مختارة لك/.test(t.textContent)) { t.style.display = 'none'; var n = t.nextElementSibling; if (n && n.classList.contains('list')) n.style.display = 'none'; }
+    });
+    box.innerHTML = homeHTML();
+    load().then(function () { box.innerHTML = homeHTML(); });
+  }
 
   /* 4) نافذة المنتج + الشراء في سفاري */
   var SH = null;
@@ -153,8 +183,9 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { SH.classList.add('show'); }); });
   }
   document.addEventListener('click', function (e) {
-    var r = e.target.closest && e.target.closest('#fx-shop [data-fsp]'); if (!r) return;
+    var r = e.target.closest && e.target.closest('#fx-shop [data-fsp], #fx-home [data-fsp]'); if (!r) return;
     e.preventDefault(); e.stopPropagation(); openSheet(r.getAttribute('data-fsp'));
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  mountHome();
 })();
