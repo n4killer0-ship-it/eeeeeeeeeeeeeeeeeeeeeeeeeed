@@ -65,10 +65,10 @@ body,.framework7-root,.view,.page,.page-content{font-family:var(--f7-font-family
 :is(#fx-shop,#fx-home) .fs-hero img{position:absolute;left:14px;bottom:14px;width:96px;height:96px;border-radius:22.5%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 :is(#fx-shop,#fx-home) .fs-hero .fs-get{position:absolute;right:20px;bottom:20px;background:rgba(255,255,255,.22);color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :is(#fx-shop,#fx-home) .fs-sec{margin-top:26px}
-:is(#fx-shop,#fx-home) .fs-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 4px;border-top:.5px solid var(--fx-sep);padding-top:14px;margin:0 0 0 20px;padding-right:0}
+:is(#fx-shop,#fx-home) .fs-h{display:block;padding:0 20px 4px;border-top:.5px solid var(--fx-sep);padding-top:14px;margin:0 0 0 20px;padding-right:0}
 :is(#fx-shop,#fx-home) .fs-sec:first-of-type .fs-h{border-top:0}
 :is(#fx-shop,#fx-home) .fs-h h3{margin:0;font-size:22px;font-weight:700;color:var(--fx-label)}
-:is(#fx-shop,#fx-home) .fs-h span{font-size:15px;color:var(--fx-label2)}
+:is(#fx-shop,#fx-home) .fs-h span{display:block;font-size:15px;color:var(--fx-label2);margin-top:2px}
 :is(#fx-shop,#fx-home) .fs-row{display:flex;align-items:center;gap:14px;padding:10px 20px 10px 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
 :is(#fx-shop,#fx-home) .fs-row:active{background:var(--fx-fill)}
 :is(#fx-shop,#fx-home) .fs-row::after{content:'';position:absolute;bottom:0;left:20px;right:96px;height:.5px;background:var(--fx-sep)}

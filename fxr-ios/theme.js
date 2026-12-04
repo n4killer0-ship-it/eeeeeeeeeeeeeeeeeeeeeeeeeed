@@ -6,7 +6,7 @@
   /* الوضع النهاري/الليلي يتبع إعداد الثيم «حسب جهاز الزائر»، والألوان معرّفة في CSS للحالتين */
 
   /* 2) المنتجات (من متجر سلة) */
-  var STORE = '855037217', PAY = 'https://fxxr-store.com/ar/payment/p', CK = 'fxShop1';
+  var STORE = '855037217', PAY = 'https://fxxr-store.com/ar/payment/p', CK = 'fxShop2';
   var PKG = ['1249359841', '552199191'];
   var SNAP = ['719210863', '703517182', '993603223', '1954080050', '451601276', '492165119'];
   var TIGER = ['1043306794', '275516734', '1008094008', '442350786'];
@@ -36,7 +36,7 @@
     try { var c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && Date.now() - c.t < 600000 && c.d && c.d.length) { PRODS = c.d; return Promise.resolve(PRODS); } } catch (e) {}
     loading = fetch('https://api.salla.dev/store/v1/products?per_page=60', { headers: { 'Store-Identifier': STORE, 'Accept-Language': 'ar' } })
       .then(function (r) { return r.json(); })
-      .then(function (j) { var d = (j && j.data || []).map(norm); if (!d.length) throw 0; PRODS = d; try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} return d; })
+      .then(function (j) { var d = (j && j.data || []).map(norm); if (!d.length) throw 0; FALLBACK.forEach(function (f) { if (!d.some(function (x) { return x.id === f.id; })) d.push(norm(f)); }); PRODS = d; try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} return d; })
       .catch(function () { PRODS = FALLBACK.map(norm); return PRODS; });
     return loading;
   }
