@@ -115,6 +115,8 @@ html.dark #fx-sheet .sh{background:#1C1C1E}
 #fx-sheet .sh-desc p{margin:0 0 8px}
 #fx-sheet .sh-desc ul{margin:0 0 10px;padding-inline-start:20px}
 #fx-sheet .sh-desc li{margin:3px 0}
+#fx-sheet .sh-desc div{margin:0 0 6px}
+#fx-sheet .sh-desc span{display:inline}
 #fx-sheet .sh-desc img{max-width:100%;border-radius:12px}
 #fx-sheet .sh-pay{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:18px;border-radius:14px;background:var(--fx-tint);color:#fff!important;font:600 17px/1 var(--f7-font-family);text-decoration:none;border:0}
 #fx-sheet .sh-pay.off{background:var(--fx-fill);color:var(--fx-label3)!important;pointer-events:none}

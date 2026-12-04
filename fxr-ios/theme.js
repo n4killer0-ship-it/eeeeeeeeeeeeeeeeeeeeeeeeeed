@@ -175,14 +175,21 @@
       });
     }
     var save = p.old && p.old > p.price ? '<div class="sh-old"><s>' + p.old + ' ر.س</s><em>وفّرت ' + fmt(p.old - p.price) + ' ر.س</em></div>' : '';
+    SH.setAttribute('data-id', p.id);
     SH.innerHTML = '<div class="sh-bg"></div><div class="sh" role="dialog" aria-modal="true" aria-label="' + esc(L.t) + '"><div class="sh-grab"></div><button type="button" class="sh-x" aria-label="إغلاق">✕</button>' +
       '<div class="sh-top"><img class="sh-ic" src="' + esc(p.img) + '" alt=""><div class="sh-nm"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small>' +
       '<div class="sh-buyrow">' + (p.out ? '<span class="fs-get sh-buy off">نفدت</span>' : '<span class="fs-get sh-buy" data-pay="' + esc(p.url) + '">شراء</span>') + save + '</div></div></div>' +
       '<div class="sh-info"><div><small>السعر</small><b>' + p.price + ' ر.س</b></div><div><small>المدة</small><b>' + esc(L.d ? (L.d === 365 ? 'سنة' : L.s) : '—') + '</b></div><div><small>التسليم</small><b>فوري</b></div></div>' +
-      '<div class="sh-desc">' + clean(p.desc) + '</div>' +
+      '<div class="sh-desc">' + clean(p.full || p.desc) + '</div>' +
       (p.out ? '<span class="sh-pay off">نفدت الكمية</span>' : '<a class="sh-pay external" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-pay="' + esc(p.url) + '">شراء بـ ' + p.price + ' ر.س</a>') +
       '<div class="sh-safe">يفتح الدفع في سفاري</div></div>';
     SH.classList.add('open'); H.classList.add('fx-sheet-lock');
+    if (!p.full) {
+      fetch('https://api.salla.dev/store/v1/products/' + p.id + '/details', { headers: { 'Store-Identifier': STORE, 'Accept-Language': 'ar' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { var h = j && j.data && j.data.description; if (!h) return; p.full = h; var box = SH.querySelector('.sh-desc'); if (box && SH.getAttribute('data-id') === p.id) box.innerHTML = clean(h); })
+        .catch(function () {});
+    }
     requestAnimationFrame(function () { requestAnimationFrame(function () { SH.classList.add('show'); }); });
   }
   document.addEventListener('click', function (e) {
