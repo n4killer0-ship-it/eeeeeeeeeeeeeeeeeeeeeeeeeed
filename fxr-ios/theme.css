@@ -65,7 +65,7 @@ body,.framework7-root,.view,.page,.page-content{font-family:var(--f7-font-family
 :is(#fx-shop,#fx-home) .fs-hero img{position:absolute;left:14px;bottom:14px;width:96px;height:96px;border-radius:22.5%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 :is(#fx-shop,#fx-home) .fs-hero .fs-get{position:absolute;right:20px;bottom:20px;background:rgba(255,255,255,.22);color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :is(#fx-shop,#fx-home) .fs-sec{margin-top:26px}
-:is(#fx-shop,#fx-home) .fs-h{display:block;padding:0 20px 4px;border-top:.5px solid var(--fx-sep);padding-top:14px;margin:0 0 0 20px;padding-right:0}
+:is(#fx-shop,#fx-home) .fs-h{display:block;margin:0 20px 0 0;padding:14px 0 4px 20px;border-top:.5px solid var(--fx-sep)}
 :is(#fx-shop,#fx-home) .fs-sec:first-of-type .fs-h{border-top:0}
 :is(#fx-shop,#fx-home) .fs-h h3{margin:0;font-size:22px;font-weight:700;color:var(--fx-label)}
 :is(#fx-shop,#fx-home) .fs-h span{display:block;font-size:15px;color:var(--fx-label2);margin-top:2px}
