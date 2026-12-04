@@ -61,7 +61,7 @@ body,.framework7-root,.view,.page,.page-content{font-family:var(--f7-font-family
 :is(#fx-shop,#fx-home) .fs-hero{display:block;margin:8px 20px 4px;border-radius:18px;overflow:hidden;position:relative;min-height:200px;padding:20px;color:#fff;text-decoration:none;background:radial-gradient(120% 90% at 100% 0%,#ffcf5a 0%,rgba(255,207,90,0) 55%),linear-gradient(160deg,#3a2a06,#141009 70%);box-shadow:var(--fx-shadow);cursor:pointer}
 :is(#fx-shop,#fx-home) .fs-hero small{display:block;font-size:13px;font-weight:600;letter-spacing:.3px;opacity:.75;text-transform:uppercase}
 :is(#fx-shop,#fx-home) .fs-hero b{display:block;font-size:28px;font-weight:800;line-height:1.2;margin-top:6px}
-:is(#fx-shop,#fx-home) .fs-hero p{margin:6px 0 0;font-size:15px;opacity:.85;max-width:70%}
+:is(#fx-shop,#fx-home) .fs-hero p{margin:6px 0 0;font-size:15px;opacity:.85;max-width:calc(100% - 120px)}
 :is(#fx-shop,#fx-home) .fs-hero img{position:absolute;left:14px;bottom:14px;width:96px;height:96px;border-radius:22.5%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 :is(#fx-shop,#fx-home) .fs-hero .fs-get{position:absolute;right:20px;bottom:20px;background:rgba(255,255,255,.22);color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :is(#fx-shop,#fx-home) .fs-sec{margin-top:26px}
