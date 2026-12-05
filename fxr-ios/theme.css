@@ -220,3 +220,8 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 #fx-toast{position:fixed;z-index:15000;left:40px;right:40px;bottom:calc(96px + env(safe-area-inset-bottom));padding:12px 16px;border-radius:16px;background:rgba(20,30,60,.88);border:1px solid rgba(168,222,255,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:13.5px;text-align:center;direction:rtl;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;pointer-events:none}
 #fx-toast.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#fx-aurora i,.fx-pkc i,.fx-in{animation:none!important}.sh,.sh-bg{transition:none!important}}
+/* إصلاح: Framework7 يمدد الأزرار */
+.fx-ins,.fx-dup,.fx-sr,.fx-av,.fx-cp,.sh-x,#fx-pop .x,.fx-chip{width:auto!important;max-width:none}
+.fx-dup,.fx-cp{width:34px!important;min-width:34px}.fx-sr,#fx-top .fx-av{width:44px!important}.fx-ph .fx-av{width:62px!important}.sh-x{width:32px!important}#fx-pop .x{width:34px!important}
+.fx-at,.fx-tx,.fx-kv div,.fx-lk div{flex:1 1 auto!important;min-width:0!important}
+.fx-ar>img,.fx-ar>button,.fx-lk>span,.fx-lk>svg{flex-shrink:0}
