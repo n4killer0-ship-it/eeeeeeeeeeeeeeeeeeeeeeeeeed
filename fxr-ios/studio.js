@@ -179,8 +179,7 @@
       return wait(3500).then(function () { return fetch(location.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }); });
     }).then(function (html) {
       var ok = html.indexOf(c.popup.id || '__none__') >= 0 || html.indexOf('FXR_' + 'APPCFG') >= 0;
-      st.className = 'stt ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? 'انحفظ ✓ يوصل للعملاء أول ما يفتحون التطبيق' : 'ما تأكدت من الحفظ، اضغط «حفظ» تحت مرة ثانية';
-      var f = document.querySelector('iframe[src*="subscribers-hub"]'); if (f && ok) try { f.contentWindow.location.reload(); } catch (e) { }
+      st.className = 'stt ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? 'انحفظ ✓ يوصل للعملاء أول ما يفتحون التطبيق (حدّث الصفحة عشان تشوفه بالمعاينة)' : 'ما تأكدت من الحفظ، اضغط «حفظ» تحت مرة ثانية';
     }).catch(function (e) { st.className = 'stt bad'; st.textContent = 'ما انحفظ: ' + (e && e.message || e); });
   }
 
