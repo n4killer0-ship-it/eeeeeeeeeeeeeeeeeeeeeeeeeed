@@ -164,10 +164,34 @@
   };
 
   /* ===== التطبيقات: البحث بالاسم + التثبيت + التكرار ===== */
-  var AK = 'fxApps3', AC = null, APPS = {};
+  var AK = 'fxApps4', AC = null, APPS = {};
   function acache() { if (!AC) { try { AC = JSON.parse(localStorage.getItem(AK) || '{}'); } catch (e) { AC = {}; } } return AC; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  function short(a) { return { u: a.uuid, n: a.name, i: a.image, s: a.rowSize, b: a.bundle, v: a.version, z: a.size, d: plain(a.description).slice(0, 400), t: Date.now() }; }
+  /* تنسيق الوصف: عناوين ✦ ونقاط • وخط عريض ** وكل نقطة بسطر */
+  function descText(h) {
+    var t = String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '');
+    var x = document.createElement('textarea'); x.innerHTML = t; t = x.value.replace(/\r/g, '').replace(/\u00a0/g, ' ');
+    t = t.replace(/[ \t]*([•✦●▪◆])[ \t]*/g, '\n$1 ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    return t.trim().slice(0, 4000);
+  }
+  function descHTML(t) {
+    return String(t || '').split('\n').map(function (l) {
+      l = l.trim(); if (!l) return '';
+      var h = esc(l).replace(/\*\*\s*(.+?)\s*\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
+      if (/^✦/.test(l)) return '<div class="dh">' + h.replace(/^✦\s*/, '') + '</div>';
+      if (/^[•●▪◆]/.test(l)) return '<div class="dl"><i></i><span>' + h.replace(/^[•●▪◆]\s*/, '') + '</span></div>';
+      return '<p>' + h + '</p>';
+    }).join('');
+  }
+  function firstLine(t) { var L = String(t || '').split('\n').map(function (l) { return l.replace(/\*\*/g, '').replace(/^[•✦●▪◆]\s*/, '').trim(); }).filter(Boolean); return L[1] && /:$/.test(L[0]) ? L[1] : (L[0] || ''); }
+  function dateAr(iso) {
+    var d = new Date(iso); if (isNaN(d)) return null;
+    var days = Math.floor((Date.now() - d.getTime()) / 864e5), rel = days <= 0 ? 'اليوم' : days === 1 ? 'أمس' : days === 2 ? 'قبل يومين' : days < 11 ? 'قبل ' + days + ' أيام' : days < 30 ? 'قبل ' + days + ' يوم' : '';
+    var full; try { full = d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { full = d.toISOString().slice(0, 10); }
+    var sh; try { sh = d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'short' }); } catch (e) { sh = full; }
+    return { full: full, short: sh, rel: rel };
+  }
+  function short(a) { return { u: a.uuid, n: a.name, i: a.image, s: a.rowSize, b: a.bundle, v: a.version, z: a.size, up: a.updatedAt || a.updated_at || '', d: descText(a.description), t: Date.now() }; }
   function findApp(name) {
     var c = acache()[name]; if (c && Date.now() - c.t < 6 * 3600e3) return Promise.resolve(c);
     if (!window.axios || !window.route) return Promise.resolve(null);
@@ -179,7 +203,7 @@
   }
   function rowHTML(a, desc) {
     APPS[a.u] = a;
-    return '<div class="fx-ar" data-u="' + esc(a.u) + '"><img class="fx-ai" src="' + esc(a.i) + '" alt="" loading="lazy"><div class="fx-at"><b>' + esc(a.n) + '</b><small>' + esc(desc || a.d || '') + '</small></div>' +
+    return '<div class="fx-ar" data-u="' + esc(a.u) + '"><img class="fx-ai" src="' + esc(a.i) + '" alt="" loading="lazy"><div class="fx-at"><b>' + esc(a.n) + '</b><small>' + esc(desc || firstLine(a.d)) + '</small></div>' +
       '<button type="button" class="fx-dup" data-act="dup" aria-label="تكرار ' + esc(a.n) + '">' + I.dup + '</button><button type="button" class="fx-ins" data-act="ins">تثبيت</button></div>';
   }
   function skRows(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="fx-ar sk"><span class="fx-ai"></span><div class="fx-at"><b>.</b><small>.</small></div></div>'; return h; }
@@ -236,10 +260,12 @@
     });
   }
   function details(a) {
+    var U = a.up ? dateAr(a.up) : null;
     var D = dlg('<div class="sh-hd"><div class="sh-grab"></div><button type="button" class="sh-x" aria-label="إغلاق">✕</button>' +
-      '<div class="sh-top"><img class="sh-ic" src="' + esc(a.i) + '" alt=""><div class="sh-nm"><b>' + esc(a.n) + '</b><small>' + esc(a.v ? 'الإصدار ' + a.v : '') + '</small></div></div></div>' +
-      '<div class="sh-bd"><div class="sh-info"><div><small>الحجم</small><b>' + esc(a.z || '—') + '</b></div><div><small>الإصدار</small><b>' + esc(a.v || '—') + '</b></div><div><small>النوع</small><b>بلس</b></div></div>' +
-      (a.d ? '<div class="sh-desc">' + esc(a.d) + '</div>' : '') + '</div>' +
+      '<div class="sh-top"><img class="sh-ic" src="' + esc(a.i) + '" alt=""><div class="sh-nm"><b>' + esc(a.n) + '</b><small>' + (U ? 'آخر تحديث ' + esc(U.rel || U.full) : esc(a.v ? 'الإصدار ' + a.v : '')) + '</small></div></div></div>' +
+      '<div class="sh-bd"><div class="sh-info"><div><small>آخر تحديث</small><b>' + esc(U ? U.short : '—') + '</b></div><div><small>الإصدار</small><b dir="ltr">' + esc(a.v || '—') + '</b></div><div><small>الحجم</small><b dir="ltr">' + esc(a.z || '—') + '</b></div></div>' +
+      (U ? '<p class="sh-upd">آخر تحديث للتطبيق: ' + esc(U.full) + '</p>' : '') +
+      (a.d ? '<div class="sh-desc fx-desc">' + descHTML(a.d) + '</div>' : '') + '</div>' +
       '<div class="sh-ft" style="display:flex;gap:10px"><button type="button" class="sh-pay" data-i>تثبيت</button><button type="button" class="sh-pay" data-d style="background:rgba(255,255,255,.12);color:#fff!important">تكرار</button></div>');
     D.querySelector('[data-i]').addEventListener('click', function () { dlgClose(); install(a, document.querySelector('.fx-ar[data-u="' + a.u + '"] .fx-ins')); });
     D.querySelector('[data-d]').addEventListener('click', function () { setTimeout(function () { duplicate(a); }, 60); });
@@ -448,8 +474,19 @@
     load().then(function () { box.innerHTML = shopHTML(); chipsWire(box, pc); });
   }
   var popT = 0;
+  function fmtNative() {
+    var P = document.querySelectorAll('.popup.modal-in, .sheet-modal.modal-in, .page-current'); 
+    [].forEach.call(P, function (p) {
+      [].forEach.call(p.querySelectorAll('p, div, span'), function (el) {
+        if (el.__fxf || el.closest('.fx-desc,#fx-home,#fx-home-list,#fx-prof,#fx-shop,#fx-dlg,#fx-sheet,#fx-pop')) return;
+        if (el.querySelector('div,p,ul,img,button,a,input')) return;
+        var t = el.textContent || ''; if (t.length < 40 || !(/\*\*/.test(t) || (t.match(/[•✦]/g) || []).length >= 2)) return;
+        el.__fxf = 1; el.classList.add('fx-desc'); el.innerHTML = descHTML(descText(el.innerHTML));
+      });
+    });
+  }
   function run() {
-    applyLook(); relabel();
+    applyLook(); relabel(); try { fmtNative(); } catch (e) {}
     try { mountHome(); } catch (e) {}
     try { mountShop(); } catch (e) {}
     try { mountProf(); } catch (e) {}

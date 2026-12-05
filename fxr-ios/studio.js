@@ -214,8 +214,12 @@
     });
   }
 
-  setInterval(function () {
-    if (!onPage()) return;
-    if (!document.getElementById('fxr-st')) mount();
-  }, 1200);
+  function tick() {
+    var box = document.getElementById('fxr-st');
+    if (!onPage()) { if (box) box.remove(); return; }
+    if (!box) mount();
+  }
+  setInterval(tick, 500);
+  window.addEventListener('popstate', function () { setTimeout(tick, 30); });
+  document.addEventListener('inertia:navigate', function () { setTimeout(tick, 30); });
 })();

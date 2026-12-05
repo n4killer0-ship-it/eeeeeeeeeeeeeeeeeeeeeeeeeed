@@ -227,3 +227,13 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .fx-ar>img,.fx-ar>button,.fx-lk>span,.fx-lk>svg{flex-shrink:0}
 .fx-at b,.fx-at small,.fx-kv b{unicode-bidi:plaintext;text-align:right}
 .fx-ins{min-width:58px!important;padding:0 12px!important}
+
+/* الوصف المنسق */
+.fx-desc{white-space:normal!important;text-align:right;line-height:1.75}
+.fx-desc p{margin:0 0 8px;color:rgba(255,255,255,.82)}
+.fx-desc b{color:#fff;font-weight:700}
+.fx-desc .dh{display:flex;align-items:center;gap:6px;margin:16px 0 8px;padding:7px 12px;border-radius:12px;background:rgba(65,183,253,.12);color:#CFEBFF;font-weight:800;font-size:14.5px}
+.fx-desc .dh:first-child{margin-top:4px}
+.fx-desc .dl{display:flex;align-items:flex-start;gap:9px;padding:4px 2px;color:rgba(255,255,255,.8);font-size:14px}
+.fx-desc .dl i{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--fx-c2);margin-top:10px;box-shadow:0 0 8px var(--fx-c2)}
+.sh-upd{margin:10px 2px 0;font-size:12.5px;color:rgba(255,255,255,.55)}
