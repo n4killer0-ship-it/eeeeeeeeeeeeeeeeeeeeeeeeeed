@@ -458,5 +458,7 @@
   var pend = false;
   new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('popstate', function () { setTimeout(run, 50); });
+  var tries = 0, iv = setInterval(function () { run(); if (++tries > 20) clearInterval(iv); }, 600);
+  document.addEventListener('visibilitychange', run);
   run();
 })();
