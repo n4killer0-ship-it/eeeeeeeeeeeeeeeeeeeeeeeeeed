@@ -225,3 +225,5 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .fx-dup,.fx-cp{width:34px!important;min-width:34px}.fx-sr,#fx-top .fx-av{width:44px!important}.fx-ph .fx-av{width:62px!important}.sh-x{width:32px!important}#fx-pop .x{width:34px!important}
 .fx-at,.fx-tx,.fx-kv div,.fx-lk div{flex:1 1 auto!important;min-width:0!important}
 .fx-ar>img,.fx-ar>button,.fx-lk>span,.fx-lk>svg{flex-shrink:0}
+.fx-at b,.fx-at small,.fx-kv b{unicode-bidi:plaintext;text-align:right}
+.fx-ins{min-width:58px!important;padding:0 12px!important}
