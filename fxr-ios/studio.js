@@ -177,10 +177,12 @@
     var host = box.querySelector('[data-cord]'); if (!host || !window.route) return;
     var u; try { u = window.route('employee.categories.index', { filter: { type: 'ios' }, perPage: 200 }); } catch (e) { return; }
     fetch(u, { credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); }).then(function (j) {
-      var d = (j && j.response && j.response.data) || [], C = cfg.cats || {}, ord = C.order || [], hid = C.hide || [];
+      var d = (j && j.response && j.response.data) || [], C = cfg.cats || {}, ord = C.order || [], hid = C.hide || [], hub = [];
+      try { var fr = document.querySelector('iframe[src*="subscribers-hub"]'); hub = [].map.call(fr.contentDocument.querySelectorAll('.mx-cat[data-n]'), function (x) { return x.getAttribute('data-n'); }); } catch (e) { }
+      if (!ord.length && hub.length) ord = hub;
       var L = d.map(function (x, i) { return { n: typeof x.name === 'object' ? (x.name.ar || x.name.en) : x.name, k: x.iappsCount || 0, i: (x.sortOrder != null ? x.sortOrder : 0) * 1000 + i }; }).filter(function (x) { return x.n; });
       L.sort(function (a, b) { var ia = ord.indexOf(a.n), ib = ord.indexOf(b.n); ia = ia < 0 ? 1e7 + a.i : ia; ib = ib < 0 ? 1e7 + b.i : ib; return ia - ib; });
-      host.innerHTML = L.map(function (x) { var on = hid.indexOf(x.n) < 0; return '<div class="or' + (on ? '' : ' off') + '" data-n="' + esc(x.n) + '"><input type="checkbox" data-show' + (on ? ' checked' : '') + ' aria-label="إظهار ' + esc(x.n) + '"><span class="nm">' + esc(x.n) + '<small>' + x.k + ' تطبيق</small></span><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>'; }).join('') || '<span class="hint">ما فيه تصنيفات</span>';
+      host.innerHTML = L.map(function (x) { var on = hid.indexOf(x.n) < 0; return '<div class="or' + (on ? '' : ' off') + '" data-n="' + esc(x.n) + '"><input type="checkbox" data-show' + (on ? ' checked' : '') + ' aria-label="إظهار ' + esc(x.n) + '"><span class="nm">' + esc(x.n) + '<small>' + x.k + ' تطبيق' + (hub.length && hub.indexOf(x.n) < 0 ? ' · مو معروض في التطبيق' : '') + '</small></span><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>'; }).join('') || '<span class="hint">ما فيه تصنيفات</span>';
     }).catch(function () { host.innerHTML = '<span class="hint">ما قدرت أحمّل التصنيفات، حدّث الصفحة</span>'; });
   }
   function upload(file) {
