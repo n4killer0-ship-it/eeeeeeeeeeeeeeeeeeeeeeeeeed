@@ -62,8 +62,8 @@
   /* صفحة المنتجات */
   function durBox(title, sub, ids, i, cls, tag, desc) {
     var list = pick(ids); if (!list.length) return '';
-    var ic = (list.filter(function (p) { return p.img; })[0] || {}).img;
-    var hd = '<div class="fx-bx-hd">' + (ic ? '<img src="' + esc(ic) + '" alt="">' : '') + '<div><b>' + title + '</b><small>' + (desc || '') + '</small></div>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
+    var ip = list.filter(function (p) { return p.img; })[0];
+    var hd = '<div class="fx-bx-hd">' + (ip ? pimg(ip, 'bx-ic') : '') + '<div><b>' + title + '</b><small>' + (desc || '') + '</small></div>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
     var best = null, bv = 1e9;
     list.forEach(function (p) { var d = label(p).d; if (d && p.price && !p.out && p.price / d < bv) { bv = p.price / d; best = p.id; } });
     var tiles = list.map(function (p) {
@@ -76,7 +76,7 @@
   }
   function listRow(p) {
     var L = label(p);
-    return '<div class="fx-app fx-tap" data-fsp="' + p.id + '"><img class="fx-ic" src="' + esc(p.img) + '" alt="" loading="lazy"><div class="fx-tx"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small></div>' + pill(p) + '</div>';
+    return '<div class="fx-app fx-tap" data-fsp="' + p.id + '">' + pimg(p, 'fx-ic') + '<div class="fx-tx"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small></div>' + pill(p) + '</div>';
   }
   function shopHTML() {
     var used = PKG.concat(SNAP, TIGER), other = PRODS.filter(function (p) { return used.indexOf(p.id) < 0; });
@@ -425,6 +425,58 @@
     var a = t[3], lab = a.querySelector('.tabbar-label') || [].filter.call(a.querySelectorAll('span'), function (s) { return !s.children.length && /المزيد/.test(s.textContent); })[0];
     if (lab && /المزيد/.test(lab.textContent)) lab.textContent = 'حسابي';
   }
+
+  /* وصف المنتج داخل التطبيق: نحوّل وصف سلة لعناصر بسيطة بستايل الثيم */
+  function pdHTML(h) {
+    var d = document.createElement('div'); d.innerHTML = String(h || '');
+    [].forEach.call(d.querySelectorAll('script,style,iframe,link'), function (x) { x.remove(); });
+    var root = d.querySelector('.font-default') || d, out = [];
+    function tx(e) { return (e.textContent || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
+    function K(e) { return [].slice.call(e.children); }
+    function mark(t) { var c = /^[✔✓]/.test(t) ? ' class="ok"' : /^[✖✗×]/.test(t) ? ' class="no"' : ''; return '<span' + c + '>' + esc(t) + '</span>'; }
+    function table(t) {
+      var rows = K(t.tBodies && t.tBodies[0] || t).filter(function (r) { return r.tagName === 'TR'; });
+      var lines = [].slice.call(t.querySelectorAll('td > div'));
+      if (lines.length && lines.every(function (v) { return /^[✓✔]/.test(tx(v)); }))
+        return '<ul class="pd-ck">' + lines.map(function (v) { return '<li>' + esc(tx(v).replace(/^[✓✔]\s*/, '')) + '</li>'; }).join('') + '</ul>';
+      var cards = rows.length && rows.every(function (r) { return K(r).every(function (td) { var f = td.firstElementChild; return td.children.length === 1 && f && f.children.length >= 2; }); });
+      if (cards) {
+        var items = []; rows.forEach(function (r) { K(r).forEach(function (td) { items.push(K(td.firstElementChild).map(tx)); }); });
+        var st = rows.length === 1 && items.length >= 3;
+        return '<div class="' + (st ? 'pd-stats' : 'pd-feat') + '">' + items.map(function (q) { return '<div><i>' + esc(q[0]) + '</i><b>' + esc(q[1] || '') + '</b>' + (q[2] ? '<small>' + esc(q[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+      }
+      return '<div class="pd-tb">' + rows.map(function (r, i) { return '<div' + (i ? '' : ' class="hd"') + '>' + K(r).map(function (td) { return mark(tx(td)); }).join('') + '</div>'; }).join('') + '</div>';
+    }
+    function walk(e) {
+      var t = tx(e); if (!t) return;
+      if (/متجر فكسر بلس الرسمي/.test(t) && t.length < 40) return;
+      if (e.tagName === 'TABLE') { out.push(table(e)); return; }
+      var k = K(e);
+      if (k.length === 1 && k[0].tagName === 'TABLE') { out.push(table(k[0])); return; }
+      if (k.length === 2 && k.every(function (x) { return x.tagName === 'SPAN'; }) && !tx(k[0])) { out.push('<div class="pd-h">' + esc(tx(k[1])) + '</div>'); return; }
+      var last = k[k.length - 1];
+      if (k.length >= 2 && last && last.children.length >= 2 && K(last).every(function (x) { return x.tagName === 'SPAN'; })) {
+        var tag = k.length >= 3 ? tx(k[k.length - 2]) : '';
+        if (tag) out.push('<p class="pd-lead">' + esc(tag) + '</p>');
+        out.push('<div class="pd-chips">' + K(last).map(function (x) { return '<span>' + esc(tx(x)) + '</span>'; }).join('') + '</div>'); return;
+      }
+      if (k.length >= 2 && k.every(function (x) { return x.tagName === 'DIV' && !x.querySelector('table,div'); })) {
+        var ti = tx(k[0]), li = [], ps = [];
+        k.slice(1).forEach(function (x) { var v = tx(x); if (!v) return; if (/^[•·\-]/.test(v)) li.push('<li>' + esc(v.replace(/^[•·\-]\s*/, '')) + '</li>'); else ps.push('<p>' + esc(v) + '</p>'); });
+        out.push('<div class="pd-note' + (/⚠/.test(ti) ? ' warn' : '') + '"><b>' + esc(ti) + '</b>' + ps.join('') + (li.length ? '<ul>' + li.join('') + '</ul>' : '') + '</div>'); return;
+      }
+      if (!k.length || k.every(function (x) { return /^(SPAN|B|STRONG|EM|BR|A)$/.test(x.tagName); })) { out.push('<p class="pd-p">' + esc(t) + '</p>'); return; }
+      k.forEach(walk);
+    }
+    K(root).forEach(walk);
+    if (!out.length) { var tt = descText(h); return tt ? '<div class="fx-desc">' + descHTML(tt) + '</div>' : ''; }
+    return out.join('');
+  }
+  /* صورة تايقر: نقص شاشة FXR بدل المدة المكتوبة تحتها */
+  function pimg(p, cls) {
+    if (TIGER.indexOf(p.id) >= 0 && p.img) return '<span class="' + cls + ' fx-tv" style="background-image:url(\'' + esc(p.img).replace(/'/g, '%27') + '\')"></span>';
+    return '<img class="' + cls + '" src="' + esc(p.img) + '" alt="" loading="lazy">';
+  }
   /* نافذة المنتج + الشراء في سفاري */
   var SH = null;
   function clean(html) {
@@ -469,13 +521,13 @@
       });
     }
     var dur = L.d ? (L.d === 365 ? 'سنة' : L.s) : '—';
-    SH.setAttribute('data-id', p.id);
+    SH.setAttribute('data-id', p.id); SH.classList.remove('snap', 'tiger'); if (SNAP.indexOf(p.id) >= 0) SH.classList.add('snap'); else if (TIGER.indexOf(p.id) >= 0) SH.classList.add('tiger');
     SH.innerHTML = '<div class="sh-bg"></div><div class="sh" role="dialog" aria-modal="true" aria-label="' + esc(L.t) + '">' +
       '<div class="sh-hd"><div class="sh-grab"></div><button type="button" class="sh-x" aria-label="إغلاق">✕</button>' +
-      '<div class="sh-top"><img class="sh-ic" src="' + esc(p.img) + '" alt=""><div class="sh-nm"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small>' +
+      '<div class="sh-top">' + pimg(p, 'sh-ic') + '<div class="sh-nm"><b>' + esc(L.t) + '</b><small>' + esc(L.s) + '</small>' +
       (p.old && p.old > p.price && !p.out ? '<span class="sh-sv">توفّر ' + fmt(p.old - p.price) + ' ر.س</span>' : '') + '</div></div></div>' +
       '<div class="sh-bd"><div class="sh-info"><div><small>السعر</small><b>' + fmt(p.price) + (p.old && !p.out ? '<s>' + fmt(p.old) + '</s>' : '') + '</b></div><div><small>المدة</small><b>' + esc(dur) + '</b></div><div><small>التسليم</small><b>فوري</b></div></div>' +
-      '<div class="sh-desc">' + clean(p.full || p.desc) + '</div></div>' +
+      '<div class="sh-desc pd">' + pdHTML(p.full || p.desc) + '</div></div>' +
       '<div class="sh-ft">' + (p.out ? '<span class="sh-pay off">نفدت الكمية</span>' : '<a class="sh-pay external" href="' + esc(p.url) + '" target="_blank" rel="noopener" data-pay="' + esc(p.url) + '">شراء · ' + fmt(p.price) + ' ر.س</a>') +
       '<div class="sh-safe">يفتح الدفع في سفاري بأمان</div></div></div>';
     wireDrag();
@@ -483,7 +535,7 @@
     if (!p.full) {
       fetch('https://api.salla.dev/store/v1/products/' + p.id + '/details', { headers: { 'Store-Identifier': STORE, 'Accept-Language': 'ar' } })
         .then(function (r) { return r.json(); })
-        .then(function (j) { var h = j && j.data && j.data.description; if (!h) return; p.full = h; var b = SH.querySelector('.sh-desc'); if (b && SH.getAttribute('data-id') === p.id) b.innerHTML = clean(h); })
+        .then(function (j) { var h = j && j.data && j.data.description; if (!h) return; p.full = h; var b = SH.querySelector('.sh-desc'); if (b && SH.getAttribute('data-id') === p.id) b.innerHTML = pdHTML(h); })
         .catch(function () {});
     }
     requestAnimationFrame(function () { requestAnimationFrame(function () { SH.classList.add('show'); }); });

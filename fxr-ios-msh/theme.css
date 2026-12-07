@@ -701,12 +701,12 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 
 /* ===== تمييز سناب بلس عن تايقر TV ===== */
 .fx-bx-hd{display:flex;align-items:center;gap:12px;margin:0 2px 14px}
-.fx-bx-hd img{width:50px;height:50px;border-radius:15px;object-fit:cover;flex:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
+.fx-bx-hd .bx-ic{width:50px;height:50px;border-radius:15px;object-fit:cover;flex:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
 .fx-bx-hd b{display:block;font-size:16.5px;font-weight:800;line-height:1.3}
 .fx-bx-hd small{display:block;font-size:11.5px;color:var(--fx-ink2);margin-top:2px}
 .fx-bx-hd .tag{margin-inline-start:auto;flex:none;font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap}
 .fx-box.snap{background:linear-gradient(155deg,rgba(255,236,0,.20),rgba(255,214,0,.06) 42%,rgba(9,18,32,.55));border:1.5px solid rgba(255,230,0,.6);box-shadow:0 0 34px -10px rgba(255,230,0,.45)}
-.fx-box.snap .fx-bx-hd img{box-shadow:0 0 0 2px #FFE600,0 8px 18px -6px rgba(255,220,0,.6)}
+.fx-box.snap .fx-bx-hd .bx-ic{box-shadow:0 0 0 2px #FFE600,0 8px 18px -6px rgba(255,220,0,.6)}
 .fx-box.snap .fx-bx-hd b{color:#FFF16A}
 .fx-box.snap .tag{background:#FFE600;color:#111}
 .fx-box.snap .fx-d{background:rgba(255,236,0,.07);border-color:rgba(255,230,0,.28)}
@@ -714,7 +714,7 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .fx-box.snap .fx-d.best{border:1.5px solid #FFE600;background:linear-gradient(160deg,rgba(255,236,0,.34),rgba(255,196,0,.14));box-shadow:0 0 22px rgba(255,228,0,.4)}
 .fx-box.snap .fx-d em{background:#FFE600;color:#111}
 .fx-box.tiger{background:linear-gradient(155deg,rgba(255,122,26,.20),rgba(255,80,40,.06) 42%,rgba(9,18,32,.55));border:1.5px solid rgba(255,128,40,.55);box-shadow:0 0 34px -10px rgba(255,110,30,.4)}
-.fx-box.tiger .fx-bx-hd img{box-shadow:0 0 0 2px #FF8A26,0 8px 18px -6px rgba(255,120,30,.6)}
+.fx-box.tiger .fx-bx-hd .bx-ic{box-shadow:0 0 0 2px #FF8A26,0 8px 18px -6px rgba(255,120,30,.6)}
 .fx-box.tiger .fx-bx-hd b{color:#FFB46B}
 .fx-box.tiger .tag{background:#FF8A26;color:#fff}
 .fx-box.tiger .fx-d{background:rgba(255,128,40,.07);border-color:rgba(255,128,40,.28)}
@@ -726,3 +726,42 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .fx-chip.sn.on{background:#FFE600;border-color:#FFE600;color:#111}.fx-chip.sn.on::before{background:#111}
 .fx-chip.tg.on{background:#FF8A26;border-color:#FF8A26;color:#fff}.fx-chip.tg.on::before{background:#fff}
 .fx-box.tiger .fx-dur{grid-template-columns:repeat(2,1fr)}
+
+/* صورة تايقر: شاشة FXR فقط */
+.fx-tv{display:block;flex:none;background-color:#0a1424;background-repeat:no-repeat;background-size:225% auto;background-position:61% 40%}
+/* ===== وصف المنتج داخل التطبيق ===== */
+.sh-desc.pd{font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.82);--pa:#41B7FD;--pa2:rgba(65,183,253,.12);--pa3:rgba(65,183,253,.3)}
+#fx-sheet.snap .sh-desc.pd{--pa:#FFE600;--pa2:rgba(255,230,0,.10);--pa3:rgba(255,230,0,.35)}
+#fx-sheet.tiger .sh-desc.pd{--pa:#FF8A26;--pa2:rgba(255,138,38,.10);--pa3:rgba(255,138,38,.35)}
+.pd .pd-lead{margin:0 0 10px;text-align:center;font-size:14px;font-weight:600;color:#fff}
+.pd .pd-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px}
+.pd .pd-chips span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--pa2);border:1px solid var(--pa3);color:#fff;white-space:nowrap}
+.pd .pd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 4px}
+.pd .pd-stats div{text-align:center;padding:10px 4px 9px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.pd .pd-stats i{display:block;font-style:normal;font-size:17px;line-height:1.3}
+.pd .pd-stats b{display:block;font-size:17px;font-weight:800;color:var(--pa);line-height:1.35;direction:ltr;unicode-bidi:plaintext}
+.pd .pd-stats small{display:block;font-size:11px;color:rgba(255,255,255,.55)}
+.pd .pd-h{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:15.5px;font-weight:800;color:#fff}
+.pd .pd-h::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--pa);box-shadow:0 0 10px var(--pa)}
+.pd .pd-feat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pd .pd-feat div{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:start;padding:10px 10px 9px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.pd .pd-feat i{grid-row:span 2;font-style:normal;font-size:18px;line-height:1.4}
+.pd .pd-feat b{font-size:13px;font-weight:700;color:#fff;line-height:1.4}
+.pd .pd-feat small{font-size:11.2px;color:rgba(255,255,255,.55);line-height:1.45}
+.pd .pd-ck{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pd .pd-ck li{position:relative;padding-right:26px;font-size:13px;line-height:1.55}
+.pd .pd-ck li::before{content:"✓";position:absolute;right:0;top:1px;width:18px;height:18px;border-radius:50%;background:var(--pa2);border:1px solid var(--pa3);color:var(--pa);font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.pd .pd-tb{border-radius:15px;overflow:hidden;border:1px solid rgba(255,255,255,.1);font-size:12.3px}
+.pd .pd-tb>div{display:grid;grid-template-columns:1.5fr 1fr 1fr}
+.pd .pd-tb>div+div span{border-top:1px solid rgba(255,255,255,.07)}
+.pd .pd-tb span{padding:8px 8px;line-height:1.45}
+.pd .pd-tb span+span{text-align:center}
+.pd .pd-tb .hd span{background:var(--pa2);font-weight:800;color:#fff}
+.pd .pd-tb .ok{color:#4ADE80;font-weight:700}.pd .pd-tb .no{color:rgba(255,120,120,.85)}
+.pd .pd-note{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.pd .pd-note b{display:block;font-size:14px;color:#fff;margin-bottom:3px}
+.pd .pd-note p{margin:0;font-size:12.8px;color:rgba(255,255,255,.72)}
+.pd .pd-note ul{margin:4px 0 0;padding:0 16px 0 0;font-size:12.5px;color:rgba(255,255,255,.72)}
+.pd .pd-note ul li{margin:2px 0}
+.pd .pd-note.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.3)}
+.pd .pd-p{margin:16px 0 4px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
