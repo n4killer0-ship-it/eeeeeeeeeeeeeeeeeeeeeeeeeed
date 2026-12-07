@@ -272,6 +272,10 @@
     D.querySelector('[data-i]').addEventListener('click', function () { dlgClose(); install(a, document.querySelector('.fx-ar[data-u="' + a.u + '"] .fx-ins')); });
     D.querySelector('[data-d]').addEventListener('click', function () { setTimeout(function () { duplicate(a); }, 60); });
   }
+  /* فتح وصف التطبيق مباشرة (يستخدمه قسم التطبيقات المميزة) */
+  window.__fxDetails = function (name) {
+    return findApp(name).then(function (a) { if (!a) return false; details(a); return true; });
+  };
   document.addEventListener('click', function (e) {
     var row = e.target.closest && e.target.closest('.fx-homel .fx-ar[data-u]'); if (!row) return;
     var a = APPS[row.getAttribute('data-u')]; if (!a) return;
@@ -706,7 +710,7 @@ function home(){document.querySelectorAll('.page').forEach(function(p){
   var sh=e.target.closest('.mx-shop');if(sh){e.preventDefault();window.open('https://fxxr-store.com','_blank');return}
   var c=e.target.closest('.mx-cat');if(c){openCat(c.dataset.n);return}
   var ib=e.target.closest('[data-inst]');if(ib){e.preventDefault();e.stopPropagation();var ia=ib.closest('[data-app]');if(ia){var sg=signer();if(sg&&ia.dataset.u){if(vipLocked(ia.dataset.u)){var lb=ia.querySelector('.mx-fc-b');if(lb){lb.classList.add('lock');lb.textContent=t('باقة أعلى','Upgrade')}toast(t('هذا التطبيق متاح في باقة أعلى','Available on a higher package'),true);return}try{sg.downloadIapp({uuid:ia.dataset.u,size:parseFloat(ia.dataset.s)||10,name:ia.dataset.app});featProg()}catch(er){openApp(ia.dataset.app,true)}}else openApp(ia.dataset.app,true)}return}
-  var a=e.target.closest('[data-app]');if(a)openApp(a.dataset.app)});
+  var a=e.target.closest('[data-app]');if(a){var nm=a.dataset.app;if(window.__fxDetails){window.__fxDetails(nm).then(function(ok){if(!ok)openApp(nm)}).catch(function(){openApp(nm)})}else openApp(nm)}});
  fillHome(box);renderRecent(box)})}
 var FDESC={};var FEATDEF=['Snap FXR | سناب بمزايا فكسر الحصرية','TikTok LRD | حفظ بدون علامة مائية','YouTube DLEasy | تنزيل وبدون إعلانات','INSTA BEEGRAM | وضع الشبح','Locket LRD | رفع الصور من الألبوم','YouTube LRD | تشغيل بالخلفية'];
 function featList(){var c=window.FXR_APPCFG,s=(c&&c.secs&&c.secs[0]&&c.secs[0].apps&&c.secs[0].apps.length)?c.secs[0].apps:FEATDEF;return s.slice(0,6).map(function(l){var p=String(l).split('|');return {n:p[0].trim(),d:(p[1]||'').trim()}}).filter(function(x){return x.n})}
