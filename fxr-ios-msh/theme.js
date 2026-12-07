@@ -346,6 +346,8 @@
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CF0C0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', 'rgba(75,227,163,.14)', 'التطبيقات المثبتة', 'كل اللي ثبّته على جوالك', 'data-path="/iapps/installed"') +
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>', 'rgba(150,110,255,.16)', 'تطبيقاتي', 'المكررة واللي رفعتها، ورفع ملف IPA', 'data-native="تطبيقاتي"') +
       '</div>' +
+      (updUrl() ? '<div class="fx-sh2"><h3>تطبيق المتجر</h3></div><div class="fx-gl">' +
+        lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CD4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', 'rgba(65,183,253,.14)', 'تحديث تطبيق المتجر', 'ثبّت آخر نسخة فوق الحالية بدون ما تحذفها', 'data-upd="1"') + '</div>' : '') +
       (cm.length ? '<div class="fx-sh2"><h3>تواصل معنا</h3></div><div class="fx-soc">' + cm.slice(0, 4).map(function (c) {
         var u = String(c.prefix || '') + String(c.value || ''); if (!/^https?:|^tel:|^mailto:/.test(u)) u = 'https://' + u.replace(/^\/+/, '');
         return '<a href="' + esc(u) + '" target="_blank" rel="noopener" class="external">' + (c.icon ? '<img src="' + esc(c.icon) + '" alt="">' : '') + '<span>' + esc(c.name || '') + '</span></a>';
@@ -357,8 +359,9 @@
     var bt = [].filter.call(pc.querySelectorAll('.block-title'), function (b) { return /التفضيلات/.test(b.textContent); })[0]; if (bt) bt.style.setProperty('display', 'none', 'important');
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('#fx-prof [data-copy], #fx-prof [data-path], #fx-prof [data-native]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('#fx-prof [data-copy], #fx-prof [data-path], #fx-prof [data-native], #fx-prof [data-upd]'); if (!t) return;
     e.preventDefault(); e.stopPropagation();
+    if (t.hasAttribute('data-upd')) return doUpdate();
     if (t.hasAttribute('data-copy')) return copyTxt(t.getAttribute('data-copy'));
     if (t.hasAttribute('data-path')) return goPath(t.getAttribute('data-path'));
     var box = document.getElementById('fx-prof'), blk = box && box.__nat && box.__nat.block, word = t.getAttribute('data-native');
@@ -367,7 +370,36 @@
   }, true);
 
   /* ===== الإشعار المنبثق ===== */
+  /* ===== تحديث تطبيق المتجر من الداخل ===== */
+  function updUrl() { var A = auth(); return A.uuid ? location.origin + '/dp/' + encodeURIComponent(A.uuid) : ''; }
+  function doUpdate() {
+    var u = updUrl(); if (!u) { toast('ما قدرت أجيب رابط التحديث'); return; }
+    var U = C('upd') || {}; try { if (U.id) { var s = JSON.parse(localStorage.getItem('fxUpd') || '{}'); s[U.id] = Date.now(); localStorage.setItem('fxUpd', JSON.stringify(s)); } } catch (e) { }
+    toast('يفتح التحديث… وافق على «تثبيت» في الرسالة');
+    var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'external'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 0);
+  }
+  function showUpd() {
+    var U = C('upd') || {}; if (!+U.on || !U.id || !updUrl() || document.getElementById('fx-pop')) return false;
+    var seen = {}; try { seen = JSON.parse(localStorage.getItem('fxUpd') || '{}'); } catch (e) { }
+    if (seen[U.id]) return false;
+    try { if (sessionStorage.getItem('fxUpdLater' + U.id)) return false; } catch (e) { }
+    var el = document.createElement('div'); el.id = 'fx-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="bg"></div><div class="bx"><button type="button" class="x" aria-label="إغلاق">✕</button><div class="in" style="text-align:center">' +
+      '<div style="width:64px;height:64px;margin:6px auto 12px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#41B7FD,#1d8fe0);box-shadow:0 10px 24px rgba(29,143,224,.5)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></div>' +
+      '<h3>' + esc(U.title || 'تحديث جديد لتطبيق المتجر') + (U.ver ? ' <span style="font-size:13px;color:#7CD4FF">' + esc(U.ver) + '</span>' : '') + '</h3>' +
+      (U.note ? '<p style="text-align:right">' + esc(U.note) + '</p>' : '<p>ثبّت النسخة الجديدة فوق الحالية، وبياناتك تبقى زي ما هي.</p>') +
+      '<div class="ac"><a href="#" class="go">حدّث الحين</a><button type="button" class="cl">لاحقاً</button></div></div></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('show'); }); });
+    function done() { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 380); }
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('.go')) { e.preventDefault(); doUpdate(); done(); return; }
+      if (e.target.classList.contains('bg') || e.target.closest('.x,.cl')) { try { sessionStorage.setItem('fxUpdLater' + U.id, '1'); } catch (x) { } done(); }
+    });
+    return true;
+  }
   function showPop() {
+    if (showUpd()) return;
     var P = C('popup') || {}; if (!+P.on || !P.id || document.getElementById('fx-pop')) return;
     var seen = {}; try { seen = JSON.parse(localStorage.getItem('fxPop') || '{}'); } catch (e) {}
     var last = seen[P.id], now = Date.now();

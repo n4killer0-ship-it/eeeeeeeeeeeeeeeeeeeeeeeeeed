@@ -140,7 +140,7 @@
   }
   function hcfgOf(c) { var h = c.home || {}, o = (h.order && h.order.length) ? h.order.slice() : ['cats', 'feat']; ['cats', 'feat'].forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); return { order: o, cats: h.cats == null ? 1 : +h.cats, feat: h.feat == null ? 1 : +h.feat, ct: h.ct || '', ft: h.ft || '' }; }
   function build(box, c) {
-    var P = c.popup, hc = hcfgOf(c);
+    var P = c.popup, hc = hcfgOf(c), U = c.upd || {};
     box.innerHTML =
       '<div class="hd"><div><h3>استوديو تطبيق المتجر</h3><p>تعديلات ثيم «زجاج الشفق» والإشعار المنبثق. بعد ما تخلص اضغط «حفظ ونشر».</p></div>' +
       '<div class="ft" style="margin:0"><button type="button" class="b" data-save>حفظ ونشر في التطبيق</button><span class="stt"></span></div></div>' +
@@ -155,6 +155,13 @@
       '<div class="img"><img data-pimg alt="" ' + (P.img ? 'src="' + esc(P.img) + '"' : 'hidden') + '><label class="b al" style="display:inline-block">رفع صورة<input type="file" accept="image/*" data-up hidden></label>' +
       '<button type="button" class="b dn" data-rmimg' + (P.img ? '' : ' hidden') + '>حذف الصورة</button><span class="hint" data-upst></span></div>' +
       '<p class="hint">لو غيّرت العنوان أو النص أو الصورة، الإشعار يرجع يطلع للعملاء كإشعار جديد.</p></div></details>' +
+
+      '<details><summary>تحديث تطبيق المتجر <small>تنبيه للعملاء يحدّثون التطبيق من داخله</small></summary><div class="bd">' +
+      '<div class="row"><label class="tg"><input type="checkbox" data-u="on"' + (+U.on ? ' checked' : '') + '> أبلغ العملاء بالتحديث</label>' +
+      '<label class="f">رقم النسخة (اختياري)<input type="text" dir="ltr" data-u="ver" value="' + esc(U.ver) + '" placeholder="2.0"></label>' +
+      '<label class="f">العنوان<input type="text" data-u="title" value="' + esc(U.title) + '" placeholder="تحديث جديد لتطبيق المتجر"></label></div>' +
+      '<label class="f" style="margin-top:10px">وش الجديد (اختياري)<textarea data-u="note" style="min-height:70px">' + esc(U.note) + '</textarea></label>' +
+      '<p class="hint">يطلع للعميل مرة وحدة لكل تحديث، وفيه زر «حدّث الحين» يثبّت آخر نسخة من التطبيق فوق الحالية. وفي صفحة «حسابي» زر تحديث دايم. لو غيّرت رقم النسخة أو النص، يطلع للعملاء من جديد.</p></div></details>' +
 
       '<details><summary>الألوان والخلفية <small>ألوان الخلفية المتحركة والأزرار</small></summary><div class="bd">' +
       '<div class="pv">' + PRESETS.map(function (p, i) { return '<button type="button" title="' + p[0] + '" data-pre="' + i + '" style="background:linear-gradient(135deg,' + p[1].c1 + ',' + p[1].c2 + ')"></button>'; }).join('') + '</div>' +
@@ -200,6 +207,8 @@
     [].forEach.call(box.querySelectorAll('[data-hord] .or'), function (r) { var k = r.getAttribute('data-k'); c.home.order.push(k); c.home[k] = r.querySelector('[data-show]').checked ? 1 : 0; c.home[k === 'cats' ? 'ct' : 'ft'] = r.querySelector('[data-ti]').value.trim(); });
     var cr = box.querySelectorAll('[data-cord] .or');
     if (cr.length) { c.cats = { order: [], hide: [] }; [].forEach.call(cr, function (r) { var n = r.getAttribute('data-n'); c.cats.order.push(n); if (!r.querySelector('[data-show]').checked) c.cats.hide.push(n); }); }
+    var uo = box.querySelector('[data-u="on"]');
+    if (uo) { c.upd = { on: uo.checked ? 1 : 0, ver: box.querySelector('[data-u="ver"]').value.trim(), title: box.querySelector('[data-u="title"]').value.trim(), note: box.querySelector('[data-u="note"]').value.trim() }; c.upd.id = hash(['u', c.upd.ver, c.upd.title, c.upd.note].join('|')); }
     var P = c.popup;
     P.on = box.querySelector('[data-p="on"]').checked ? 1 : 0;
     ['title', 'btn', 'link', 'text', 'freq'].forEach(function (k) { P[k] = box.querySelector('[data-p="' + k + '"]').value.trim(); });
