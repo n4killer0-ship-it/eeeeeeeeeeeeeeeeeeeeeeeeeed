@@ -60,8 +60,10 @@
   }
   function pkCards() { return pkCard('1249359841', 'royal', 'الباقة الملكية', '11,000', 1) + pkCard('552199191', 'silver', 'الباقة الفضية', '5,000', 2); }
   /* صفحة المنتجات */
-  function durBox(title, sub, ids, i) {
+  function durBox(title, sub, ids, i, cls, tag, desc) {
     var list = pick(ids); if (!list.length) return '';
+    var ic = (list.filter(function (p) { return p.img; })[0] || {}).img;
+    var hd = '<div class="fx-bx-hd">' + (ic ? '<img src="' + esc(ic) + '" alt="">' : '') + '<div><b>' + title + '</b><small>' + (desc || '') + '</small></div>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
     var best = null, bv = 1e9;
     list.forEach(function (p) { var d = label(p).d; if (d && p.price && !p.out && p.price / d < bv) { bv = p.price / d; best = p.id; } });
     var tiles = list.map(function (p) {
@@ -70,7 +72,7 @@
         '<b>' + esc(L.s) + '</b><strong>' + (p.out ? 'نفدت' : fmt(p.price) + '<small>ر.س</small>') + '</strong>' +
         (p.old && !p.out ? '<s>' + fmt(p.old) + '</s>' : (L.d > 1 && p.price && !p.out ? '<i>' + fmt(p.price / L.d) + ' ر.س يومياً</i>' : '')) + '</div>';
     }).join('');
-    return '<div class="fx-box fx-in" style="--i:' + i + '"><div class="fx-dur">' + tiles + '</div><p class="fx-bn">' + sub + '</p></div>';
+    return '<div class="fx-box fx-in ' + (cls || '') + '" style="--i:' + i + '">' + hd + '<div class="fx-dur">' + tiles + '</div><p class="fx-bn">' + sub + '</p></div>';
   }
   function listRow(p) {
     var L = label(p);
@@ -78,10 +80,10 @@
   }
   function shopHTML() {
     var used = PKG.concat(SNAP, TIGER), other = PRODS.filter(function (p) { return used.indexOf(p.id) < 0; });
-    return '<div class="fx-chips"><span class="fx-chip on" data-go="fx-s1">الباقات</span><span class="fx-chip" data-go="fx-s2">سناب بلس</span><span class="fx-chip" data-go="fx-s3">تايقر TV</span>' + (other.length ? '<span class="fx-chip" data-go="fx-s4">أخرى</span>' : '') + '</div>' +
+    return '<div class="fx-chips"><span class="fx-chip on" data-go="fx-s1">الباقات</span><span class="fx-chip sn" data-go="fx-s2">سناب بلس</span><span class="fx-chip tg" data-go="fx-s3">تايقر TV</span>' + (other.length ? '<span class="fx-chip" data-go="fx-s4">أخرى</span>' : '') + '</div>' +
       '<div id="fx-s1">' + head('باقات تطبيقات البلس', 'اشتراك سنة', 0) + '<div class="fx-pkgrid">' + pkCards() + '</div></div>' +
-      '<div id="fx-s2">' + head('سناب بلس', 'اختر المدة', 3) + durBox('سناب بلس', 'يوصلك الكود فور الدفع', SNAP, 4) + '</div>' +
-      '<div id="fx-s3">' + head('تايقر TV', 'اختر المدة', 5) + durBox('تايقر TV', 'قنوات ومباريات وأفلام · تفعيل فوري', TIGER, 6) + '</div>' +
+      '<div id="fx-s2">' + head('سناب بلس', 'اختر المدة', 3) + durBox('سناب بلس', 'يوصلك الكود فور الدفع', SNAP, 4, 'snap', 'كود سناب', 'كود تفعيل سناب شات بلس') + '</div>' +
+      '<div id="fx-s3">' + head('تايقر TV', 'اختر المدة', 5) + durBox('تايقر TV', 'تفعيل فوري بعد الدفع', TIGER, 6, 'tiger', 'اشتراك TV', 'قنوات ومباريات وأفلام') + '</div>' +
       (other.length ? '<div id="fx-s4">' + head('منتجات أخرى', '', 7) + '<div class="fx-list fx-in" style="--i:8">' + other.map(listRow).join('') + '</div></div>' : '') +
       '<p class="fx-note">الدفع يفتح في سفاري عن طريق متجرنا في سلة،<br>ويوصلك الكود بعد الدفع مباشرة.</p>';
   }
