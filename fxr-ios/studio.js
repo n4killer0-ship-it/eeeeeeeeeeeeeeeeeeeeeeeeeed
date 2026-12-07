@@ -76,6 +76,14 @@
       '#fxr-st .img img{width:120px;height:80px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.1)}' +
       '#fxr-st .ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}' +
       '#fxr-st .stt{font-size:12.5px;color:#e8c27a}#fxr-st .stt.ok{color:#7cd0ff}#fxr-st .stt.bad{color:#fca5a5}' +
+      '#fxr-st .ord{display:flex;flex-direction:column;gap:6px;margin-top:10px}' +
+      '#fxr-st .or{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}' +
+      '#fxr-st .or.off{opacity:.45}' +
+      '#fxr-st .or .nm{flex:1;font-size:13px;font-weight:600}' +
+      '#fxr-st .or .nm small{font-weight:400;color:#7f93b2;margin-right:6px}' +
+      '#fxr-st .or input[type=text]{max-width:240px}' +
+      '#fxr-st .or .mv{width:30px;height:30px;border-radius:8px;border:0;background:rgba(65,183,253,.12);color:#9fdcff;font-size:14px;font-weight:800}' +
+      '#fxr-st .or .mv:disabled{opacity:.3}' +
       '#fxr-st .pv{display:flex;gap:6px;flex-wrap:wrap}#fxr-st .pv button{width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.15)}';
     document.head.appendChild(s);
   }
@@ -95,8 +103,9 @@
       '<label class="f" style="margin-top:8px">التطبيقات (تطبيق بكل سطر: الاسم كما هو باللوحة | وصف قصير)<textarea data-s="apps">' + esc((s.apps || []).join('\n')) + '</textarea></label></div>';
   }
 
+  function hcfgOf(c) { var h = c.home || {}, o = (h.order && h.order.length) ? h.order.slice() : ['cats', 'feat']; ['cats', 'feat'].forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); return { order: o, cats: h.cats == null ? 1 : +h.cats, feat: h.feat == null ? 1 : +h.feat, ct: h.ct || '', ft: h.ft || '' }; }
   function build(box, c) {
-    var P = c.popup;
+    var P = c.popup, hc = hcfgOf(c);
     box.innerHTML =
       '<div class="hd"><div><h3>استوديو تطبيق المتجر</h3><p>تعديلات ثيم «زجاج الشفق» والإشعار المنبثق. بعد ما تخلص اضغط «حفظ ونشر».</p></div>' +
       '<div class="ft" style="margin:0"><button type="button" class="b" data-save>حفظ ونشر في التطبيق</button><span class="stt"></span></div></div>' +
@@ -125,10 +134,18 @@
       '<div data-pk>' + c.pkgs.map(function (p, i) { return '<div class="row" data-pi="' + i + '"><label class="f">كلمة من اسم الباقة<input type="text" data-pk0 value="' + esc(p[0]) + '"></label><label class="f">عدد التطبيقات<input type="text" data-pk1 value="' + esc(p[1]) + '"></label></div>'; }).join('') + '</div>' +
       '<div class="ft"><button type="button" class="b al" data-addpk>+ باقة</button></div></div></details>' +
 
+      '<details><summary>ترتيب الرئيسية والتصنيفات <small>رتّب بالأسهم، والعلامة تخفي أو تظهر</small></summary><div class="bd">' +
+      '<b style="font-size:13px">أقسام الرئيسية</b><div class="ord" data-hord>' + hc.order.map(function (k) {
+        var nm = k === 'cats' ? 'تصفّح حسب التصنيف' : 'تطبيقات مميزة', ti = k === 'cats' ? hc.ct : hc.ft;
+        return '<div class="or' + (hc[k] ? '' : ' off') + '" data-k="' + k + '"><input type="checkbox" data-show' + (hc[k] ? ' checked' : '') + ' aria-label="إظهار ' + nm + '"><span class="nm">' + nm + '</span><input type="text" data-ti placeholder="العنوان: ' + nm + '" value="' + esc(ti) + '"><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>';
+      }).join('') + '</div>' +
+      '<b style="display:block;font-size:13px;margin-top:16px">التصنيفات</b><div class="ord" data-cord><span class="hint">جاري تحميل التصنيفات…</span></div>' +
+      '<p class="hint">ترتيب «تطبيقات مميزة» نفسها من أول قسم تحت: أول 6 أسطر بالترتيب اللي تكتبه.</p></div></details>' +
+
       '<details><summary>أقسام الصفحة الرئيسية <small>' + c.secs.length + ' أقسام</small></summary><div class="bd">' +
       '<div data-secs>' + c.secs.map(secHTML).join('') + '</div>' +
       '<div class="ft"><button type="button" class="b al" data-addsec>+ قسم جديد</button><label class="tg"><input type="checkbox" data-o="latest"' + (+c.latest ? ' checked' : '') + '> قسم «أحدث التطبيقات» تلقائي</label></div>' +
-      '<p class="hint">اكتب اسم التطبيق زي ما هو في «التطبيقات» باللوحة. اللي ما يلقاه التطبيق يتخطاه.</p></div></details>';
+      '<p class="hint">اكتب اسم التطبيق زي ما هو في «التطبيقات» باللوحة. اللي ما يلقاه التطبيق يتخطاه. أول قسم هو «تطبيقات مميزة» في الرئيسية.</p></div></details>';
     box.querySelector('[data-p="freq"]').value = P.freq || 'once';
     box.querySelector('[data-o="speed"]').value = c.speed || 'normal';
   }
@@ -144,6 +161,10 @@
     c.secs = [].map.call(box.querySelectorAll('.sec'), function (s) {
       return { t: s.querySelector('[data-s="t"]').value.trim(), s: s.querySelector('[data-s="s"]').value.trim(), apps: s.querySelector('[data-s="apps"]').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean) };
     }).filter(function (s) { return s.apps.length; });
+    c.home = { order: [], cats: 1, feat: 1, ct: '', ft: '' };
+    [].forEach.call(box.querySelectorAll('[data-hord] .or'), function (r) { var k = r.getAttribute('data-k'); c.home.order.push(k); c.home[k] = r.querySelector('[data-show]').checked ? 1 : 0; c.home[k === 'cats' ? 'ct' : 'ft'] = r.querySelector('[data-ti]').value.trim(); });
+    var cr = box.querySelectorAll('[data-cord] .or');
+    if (cr.length) { c.cats = { order: [], hide: [] }; [].forEach.call(cr, function (r) { var n = r.getAttribute('data-n'); c.cats.order.push(n); if (!r.querySelector('[data-show]').checked) c.cats.hide.push(n); }); }
     var P = c.popup;
     P.on = box.querySelector('[data-p="on"]').checked ? 1 : 0;
     ['title', 'btn', 'link', 'text', 'freq'].forEach(function (k) { P[k] = box.querySelector('[data-p="' + k + '"]').value.trim(); });
@@ -152,6 +173,16 @@
     return c;
   }
 
+  function loadCats(box, cfg) {
+    var host = box.querySelector('[data-cord]'); if (!host || !window.route) return;
+    var u; try { u = window.route('employee.categories.index', { filter: { type: 'ios' }, perPage: 200 }); } catch (e) { return; }
+    fetch(u, { credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); }).then(function (j) {
+      var d = (j && j.response && j.response.data) || [], C = cfg.cats || {}, ord = C.order || [], hid = C.hide || [];
+      var L = d.map(function (x, i) { return { n: typeof x.name === 'object' ? (x.name.ar || x.name.en) : x.name, k: x.iappsCount || 0, i: (x.sortOrder != null ? x.sortOrder : 0) * 1000 + i }; }).filter(function (x) { return x.n; });
+      L.sort(function (a, b) { var ia = ord.indexOf(a.n), ib = ord.indexOf(b.n); ia = ia < 0 ? 1e7 + a.i : ia; ib = ib < 0 ? 1e7 + b.i : ib; return ia - ib; });
+      host.innerHTML = L.map(function (x) { var on = hid.indexOf(x.n) < 0; return '<div class="or' + (on ? '' : ' off') + '" data-n="' + esc(x.n) + '"><input type="checkbox" data-show' + (on ? ' checked' : '') + ' aria-label="إظهار ' + esc(x.n) + '"><span class="nm">' + esc(x.n) + '<small>' + x.k + ' تطبيق</small></span><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>'; }).join('') || '<span class="hint">ما فيه تصنيفات</span>';
+    }).catch(function () { host.innerHTML = '<span class="hint">ما قدرت أحمّل التصنيفات، حدّث الصفحة</span>'; });
+  }
   function upload(file) {
     var fd = new FormData(); fd.append('theme', 'default'); fd.append('media', file);
     var tok = (document.querySelector('meta[name=csrf-token]') || {}).content || props().csrf || '';
@@ -191,6 +222,8 @@
     var cfg = readCfg(codeNow());
     build(box, cfg);
     main.insertBefore(box, main.firstChild);
+    loadCats(box, cfg);
+    box.addEventListener('change', function (e) { var r = e.target.closest('.or'); if (r && e.target.matches('[data-show]')) r.classList.toggle('off', !e.target.checked); });
     box.addEventListener('input', function (e) {
       var t = e.target;
       if (t.matches('[data-c]')) box.querySelector('[data-ct="' + t.getAttribute('data-c') + '"]').value = t.value;
@@ -199,6 +232,7 @@
     box.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-save')) return save(box);
+      if (t.hasAttribute('data-up') || t.hasAttribute('data-dn')) { var r = t.closest('.or'), sib = t.hasAttribute('data-up') ? r.previousElementSibling : r.nextElementSibling; if (sib && sib.classList.contains('or')) { if (t.hasAttribute('data-up')) r.parentNode.insertBefore(r, sib); else r.parentNode.insertBefore(sib, r); } return; }
       if (t.hasAttribute('data-pre')) { var p = PRESETS[+t.getAttribute('data-pre')][1]; for (var k in p) { box.querySelector('[data-c="' + k + '"]').value = p[k]; box.querySelector('[data-ct="' + k + '"]').value = p[k]; } return; }
       if (t.hasAttribute('data-addpk')) { var w = document.createElement('div'); w.className = 'row'; w.setAttribute('data-pi', ''); w.innerHTML = '<label class="f">كلمة من اسم الباقة<input type="text" data-pk0></label><label class="f">عدد التطبيقات<input type="text" data-pk1></label>'; box.querySelector('[data-pk]').appendChild(w); return; }
       if (t.hasAttribute('data-addsec')) { var d = document.createElement('div'); d.innerHTML = secHTML({ t: '', s: '', apps: [] }, Date.now()); box.querySelector('[data-secs]').appendChild(d.firstChild); return; }

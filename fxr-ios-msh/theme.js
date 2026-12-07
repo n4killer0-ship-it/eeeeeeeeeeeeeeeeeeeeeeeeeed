@@ -612,8 +612,7 @@ function home(){document.querySelectorAll('.page').forEach(function(p){
  if(p.querySelector('.mx-home'))return;
  var box=document.createElement('div');box.className='mx-home';
  box.innerHTML='<div class="mx-stats"><div class="mx-stat mx-card"><b data-s="apps">—</b><span>'+t('تطبيق متاح','apps')+'</span></div><div class="mx-stat mx-card"><b data-s="cats">—</b><span>'+t('تصنيف','categories')+'</span></div><div class="mx-stat mx-card"><b>1</b><span>'+t('ضغطة للتثبيت','tap to install')+'</span></div></div>'+
-  head(t('تصفّح حسب التصنيف','Browse by category'),[t('الكل','All'),'apps'])+'<div class="mx-rail" data-r="cats">'+'<div class="mx-skel" style="width:94px;height:118px"></div>'.repeat(4)+'</div>'+
-  head(t('تطبيقات مميزة','Featured apps'))+'<div class="mx-rail" data-r="top">'+'<div class="mx-skel"></div>'.repeat(2)+'</div>'+
+  homeBlocks()+
   shopHTML()+'<div class="mx-recent-wrap"></div>';
  h.insertAdjacentElement('afterend',box);
  box.addEventListener('click',function(e){var x=e.target.closest('[data-x]');if(x){e.preventDefault();if(x.dataset.x==='apps')appsTab().click();if(x.dataset.x==='clear'){try{localStorage.removeItem('fxx_recent')}catch(er){}renderRecentAll()}return}
@@ -633,12 +632,20 @@ function curUuid(){var s=window.iappSigning,pv=s&&s.processingIapp&&s.processing
 function vipLocked(u){try{var v=document.getElementById('app').__vue_app__.config.globalProperties.$pinia._s.get('vipApps');return v&&v.isLocked&&v.isLocked(u)}catch(e){return false}}
 var fpT=null;function featProg(){if(fpT)return;var tick=function(){var cu=curUuid();document.querySelectorAll('.mx-fc').forEach(function(c){var b=c.querySelector('.mx-fc-b');if(!b)return;if(cu&&cu===c.dataset.u){if(!b.classList.contains('ld')){b.classList.add('ld');b.textContent=t('جاري التجهيز','Preparing')}}else if(b.classList.contains('ld')){b.classList.remove('ld');b.classList.add('ok');b.textContent=t('✓ جاهز','✓ Ready');setTimeout(function(){b.classList.remove('ok');b.textContent=t('تثبيت','Install')},1800)}});if(!cu){clearInterval(fpT);fpT=null}};fpT=setInterval(tick,300);setTimeout(tick,400)}
 function hidePicks(){document.querySelectorAll('.page-content > .block-title.iappcloud-block-title').forEach(function(b){if(/مختارة لك|Picked for you|Selected for you/i.test(b.textContent)&&b.style.display!=='none'){b.style.setProperty('display','none','important');var n=b.nextElementSibling;if(n&&n.classList.contains('list'))n.style.setProperty('display','none','important')}})}
+/* ---------- ترتيب الرئيسية والتصنيفات (من استوديو اللوحة) ---------- */
+function hcfg(){var c=(window.FXR_APPCFG&&window.FXR_APPCFG.home)||{};var o=(c.order&&c.order.length)?c.order.slice():['cats','feat'];['cats','feat'].forEach(function(k){if(o.indexOf(k)<0)o.push(k)});return {order:o,cats:c.cats==null?1:+c.cats,feat:c.feat==null?1:+c.feat,ct:c.ct||'',ft:c.ft||''}}
+function homeBlocks(){var H=hcfg(),B={
+ cats:head(H.ct||t('تصفّح حسب التصنيف','Browse by category'),[t('الكل','All'),'apps'])+'<div class="mx-rail" data-r="cats">'+'<div class="mx-skel" style="width:94px;height:118px"></div>'.repeat(4)+'</div>',
+ feat:head(H.ft||t('تطبيقات مميزة','Featured apps'))+'<div class="mx-rail" data-r="top">'+'<div class="mx-skel"></div>'.repeat(2)+'</div>'};
+ return H.order.filter(function(k){return B[k]&&H[k]}).map(function(k){return B[k]}).join('')}
+function catSort(l){var C=(window.FXR_APPCFG&&window.FXR_APPCFG.cats)||{},ord=C.order||[],hid=C.hide||[];
+ return l.map(function(c,i){return {c:c,i:i}}).filter(function(x){return hid.indexOf(x.c.n)<0}).sort(function(a,b){var ia=ord.indexOf(a.c.n),ib=ord.indexOf(b.c.n);ia=ia<0?1e4+a.i:ia;ib=ib<0?1e4+b.i:ib;return ia-ib}).map(function(x){return x.c})}
 function fillHome(box){
  var s0=box.querySelector('[data-s=apps]');if(s0)s0.textContent='+'+(pkg().cnt||'11,000');
- feat().then(function(l){var r=box.querySelector('[data-r=top]');
+ if(box.querySelector('[data-r=top]'))feat().then(function(l){var r=box.querySelector('[data-r=top]');if(!r)return;
   if(!l.length){r.parentElement&&(r.previousElementSibling.style.display='none',r.style.display='none');return}
   r.className='mx-fg';r.innerHTML=l.map(function(a){var fd=FDESC[a.n];return '<div class="mx-fc" data-app="'+esc(a.n)+'" data-u="'+esc(a.u)+'" data-s="'+esc(a.s||0)+'"><span class="mx-fc-top"></span><img loading="lazy" src="'+esc(a.i)+'" alt=""><span class="mx-fc-n">'+esc(a.n)+'</span><span class="mx-fc-d">'+esc(fd?t(fd[0],fd[1]):(a.x||a.c))+'</span><button type="button" class="mx-fc-b" data-inst="1">'+t('تثبيت','Install')+'</button></div>'}).join('')});
- cats().then(function(l){var s=box.querySelector('[data-s=cats]');if(s)s.textContent=l.length||'—';var r=box.querySelector('[data-r=cats]');
+ cats().then(function(l){l=catSort(l);var s=box.querySelector('[data-s=cats]');if(s)s.textContent=l.length||'—';var r=box.querySelector('[data-r=cats]');if(!r)return;
   if(!l.length){r.style.display='none';r.previousElementSibling.style.display='none';return}
   r.innerHTML=l.map(function(c){return '<div class="mx-cat mx-card" data-n="'+esc(c.n)+'"><i>'+svg(catIcon(c.n))+'</i><b>'+esc(c.n)+'</b><small>'+fmt(c.k)+' '+t('تطبيق','apps')+'</small></div>'}).join('')})}
 function renderRecent(box){var w=box.querySelector('.mx-recent-wrap');if(!w)return;var l=recent();
