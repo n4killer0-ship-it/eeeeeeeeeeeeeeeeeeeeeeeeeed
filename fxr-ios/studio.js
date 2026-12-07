@@ -176,8 +176,9 @@
   function loadCats(box, cfg) {
     var host = box.querySelector('[data-cord]'); if (!host || !window.route) return;
     var u; try { u = window.route('employee.categories.index', { filter: { type: 'ios' }, perPage: 200 }); } catch (e) { return; }
-    fetch(u, { credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); }).then(function (j) {
-      var d = (j && j.response && j.response.data) || [], C = cfg.cats || {}, ord = C.order || [], hid = C.hide || [], hub = [];
+    var waitHub = new Promise(function (res) { var n = 0; (function chk() { var ok = false; try { ok = document.querySelector('iframe[src*="subscribers-hub"]').contentDocument.querySelectorAll('.mx-cat[data-n]').length > 0; } catch (e) { } if (ok || ++n > 25) res(); else setTimeout(chk, 400); })(); });
+    Promise.all([waitHub, fetch(u, { credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); })]).then(function (A) {
+      var j = A[1], d = (j && j.response && j.response.data) || [], C = cfg.cats || {}, ord = C.order || [], hid = C.hide || [], hub = [];
       try { var fr = document.querySelector('iframe[src*="subscribers-hub"]'); hub = [].map.call(fr.contentDocument.querySelectorAll('.mx-cat[data-n]'), function (x) { return x.getAttribute('data-n'); }); } catch (e) { }
       if (!ord.length && hub.length) ord = hub;
       var L = d.map(function (x, i) { return { n: typeof x.name === 'object' ? (x.name.ar || x.name.en) : x.name, k: x.iappsCount || 0, i: (x.sortOrder != null ? x.sortOrder : 0) * 1000 + i }; }).filter(function (x) { return x.n; });
