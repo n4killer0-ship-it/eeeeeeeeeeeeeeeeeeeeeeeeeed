@@ -78,7 +78,18 @@
       '#fxr-st .stt{font-size:12.5px;color:#e8c27a}#fxr-st .stt.ok{color:#7cd0ff}#fxr-st .stt.bad{color:#fca5a5}' +
       '#fxr-st .ord{display:flex;flex-direction:column;gap:6px;margin-top:10px}' +
       '#fxr-st .or{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}' +
-      '#fxr-st .or.off{opacity:.45}' +
+      '#fxr-st .or.off .nm{opacity:.45;text-decoration:line-through}' +
+      '#fxr-st .or.drag{background:rgba(65,183,253,.16);border-color:rgba(65,183,253,.6);box-shadow:0 10px 24px rgba(0,0,0,.45);position:relative;z-index:2}' +
+      '#fxr-st .or.moved{animation:fxrMv .6s ease}@keyframes fxrMv{from{background:rgba(65,183,253,.2)}to{background:rgba(255,255,255,.03)}}' +
+      '#fxr-st .dragging{user-select:none}' +
+      '#fxr-st .dh{flex:0 0 auto;width:28px;height:32px;border-radius:8px;cursor:grab;touch-action:none;background:radial-gradient(circle,#7f93b2 1.6px,transparent 2px) 6px 6px/8px 7px;background-color:rgba(255,255,255,.04)}' +
+      '#fxr-st .dh:active{cursor:grabbing}' +
+      '#fxr-st .ey{flex:0 0 auto;cursor:pointer;user-select:none;position:relative}' +
+      '#fxr-st .ey input{position:absolute;opacity:0;pointer-events:none}' +
+      '#fxr-st .ey span{display:none;min-width:58px;text-align:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700}' +
+      '#fxr-st .ey input:checked~.y{display:block;background:rgba(65,183,253,.14);color:#9fdcff;box-shadow:inset 0 0 0 1px rgba(65,183,253,.35)}' +
+      '#fxr-st .ey input:not(:checked)~.n{display:block;background:rgba(239,68,68,.1);color:#fca5a5;box-shadow:inset 0 0 0 1px rgba(239,68,68,.3)}' +
+      '#fxr-st .ey input:focus-visible~span{outline:2px solid #41B7FD;outline-offset:2px}' +
       '#fxr-st .or .nm{flex:1;font-size:13px;font-weight:600}' +
       '#fxr-st .or .nm small{font-weight:400;color:#7f93b2;margin-right:6px}' +
       '#fxr-st .or input[type=text]{max-width:240px}' +
@@ -103,6 +114,29 @@
       '<label class="f" style="margin-top:8px">التطبيقات (تطبيق بكل سطر: الاسم كما هو باللوحة | وصف قصير)<textarea data-s="apps">' + esc((s.apps || []).join('\n')) + '</textarea></label></div>';
   }
 
+  function eye(on, nm) { return '<label class="ey" title="إظهار أو إخفاء"><input type="checkbox" data-show' + (on ? ' checked' : '') + ' aria-label="إظهار ' + esc(nm) + '"><span class="y">ظاهر</span><span class="n">مخفي</span></label>'; }
+  /* السحب للترتيب (ماوس ولمس) */
+  function dragWire(box) {
+    var row = null, host = null;
+    box.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest('.dh'); if (!h) return;
+      row = h.closest('.or'); host = row.parentNode;
+      row.classList.add('drag'); host.classList.add('dragging');
+      try { h.setPointerCapture(e.pointerId); } catch (x) { }
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!row) return; e.preventDefault();
+      var list = [].filter.call(host.children, function (x) { return x.classList.contains('or') && x !== row; });
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i].getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 2) { if (row.nextElementSibling !== list[i]) host.insertBefore(row, list[i]); return; }
+      }
+      if (list.length && host.lastElementChild !== row) host.appendChild(row);
+    });
+    function end() { if (!row) return; row.classList.remove('drag'); host.classList.remove('dragging'); row.classList.add('moved'); var r = row; setTimeout(function () { r.classList.remove('moved'); }, 600); row = null; host = null; }
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  }
   function hcfgOf(c) { var h = c.home || {}, o = (h.order && h.order.length) ? h.order.slice() : ['cats', 'feat']; ['cats', 'feat'].forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); return { order: o, cats: h.cats == null ? 1 : +h.cats, feat: h.feat == null ? 1 : +h.feat, ct: h.ct || '', ft: h.ft || '' }; }
   function build(box, c) {
     var P = c.popup, hc = hcfgOf(c);
@@ -134,13 +168,13 @@
       '<div data-pk>' + c.pkgs.map(function (p, i) { return '<div class="row" data-pi="' + i + '"><label class="f">كلمة من اسم الباقة<input type="text" data-pk0 value="' + esc(p[0]) + '"></label><label class="f">عدد التطبيقات<input type="text" data-pk1 value="' + esc(p[1]) + '"></label></div>'; }).join('') + '</div>' +
       '<div class="ft"><button type="button" class="b al" data-addpk>+ باقة</button></div></div></details>' +
 
-      '<details><summary>ترتيب الرئيسية والتصنيفات <small>رتّب بالأسهم، والعلامة تخفي أو تظهر</small></summary><div class="bd">' +
+      '<details><summary>ترتيب الرئيسية والتصنيفات <small>اسحب للترتيب، واضغط ظاهر/مخفي</small></summary><div class="bd">' +
       '<b style="font-size:13px">أقسام الرئيسية</b><div class="ord" data-hord>' + hc.order.map(function (k) {
         var nm = k === 'cats' ? 'تصفّح حسب التصنيف' : 'تطبيقات مميزة', ti = k === 'cats' ? hc.ct : hc.ft;
-        return '<div class="or' + (hc[k] ? '' : ' off') + '" data-k="' + k + '"><input type="checkbox" data-show' + (hc[k] ? ' checked' : '') + ' aria-label="إظهار ' + nm + '"><span class="nm">' + nm + '</span><input type="text" data-ti placeholder="العنوان: ' + nm + '" value="' + esc(ti) + '"><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>';
+        return '<div class="or' + (hc[k] ? '' : ' off') + '" data-k="' + k + '"><span class="dh" title="اسحب للترتيب" aria-hidden="true"></span>' + eye(hc[k], nm) + '<span class="nm">' + nm + '</span><input type="text" data-ti placeholder="العنوان: ' + nm + '" value="' + esc(ti) + '"><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>';
       }).join('') + '</div>' +
       '<b style="display:block;font-size:13px;margin-top:16px">التصنيفات</b><div class="ord" data-cord><span class="hint">جاري تحميل التصنيفات…</span></div>' +
-      '<p class="hint">ترتيب «تطبيقات مميزة» نفسها من أول قسم تحت: أول 6 أسطر بالترتيب اللي تكتبه.</p></div></details>' +
+      '<p class="hint">اسحب من المربع المنقّط عشان ترتب، واضغط «ظاهر / مخفي» عشان تخفي. ترتيب «تطبيقات مميزة» نفسها من أول قسم تحت: أول 6 أسطر.</p></div></details>' +
 
       '<details><summary>أقسام الصفحة الرئيسية <small>' + c.secs.length + ' أقسام</small></summary><div class="bd">' +
       '<div data-secs>' + c.secs.map(secHTML).join('') + '</div>' +
@@ -183,7 +217,7 @@
       if (!ord.length && hub.length) ord = hub;
       var L = d.map(function (x, i) { return { n: typeof x.name === 'object' ? (x.name.ar || x.name.en) : x.name, k: x.iappsCount || 0, i: (x.sortOrder != null ? x.sortOrder : 0) * 1000 + i }; }).filter(function (x) { return x.n; });
       L.sort(function (a, b) { var ia = ord.indexOf(a.n), ib = ord.indexOf(b.n); ia = ia < 0 ? 1e7 + a.i : ia; ib = ib < 0 ? 1e7 + b.i : ib; return ia - ib; });
-      host.innerHTML = L.map(function (x) { var on = hid.indexOf(x.n) < 0; return '<div class="or' + (on ? '' : ' off') + '" data-n="' + esc(x.n) + '"><input type="checkbox" data-show' + (on ? ' checked' : '') + ' aria-label="إظهار ' + esc(x.n) + '"><span class="nm">' + esc(x.n) + '<small>' + x.k + ' تطبيق' + (hub.length && hub.indexOf(x.n) < 0 ? ' · مو معروض في التطبيق' : '') + '</small></span><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>'; }).join('') || '<span class="hint">ما فيه تصنيفات</span>';
+      host.innerHTML = L.map(function (x) { var on = hid.indexOf(x.n) < 0; return '<div class="or' + (on ? '' : ' off') + '" data-n="' + esc(x.n) + '"><span class="dh" title="اسحب للترتيب" aria-hidden="true"></span>' + eye(on, x.n) + '<span class="nm">' + esc(x.n) + '<small>' + x.k + ' تطبيق' + (hub.length && hub.indexOf(x.n) < 0 ? ' · مو معروض في التطبيق' : '') + '</small></span><button type="button" class="mv" data-up aria-label="فوق">↑</button><button type="button" class="mv" data-dn aria-label="تحت">↓</button></div>'; }).join('') || '<span class="hint">ما فيه تصنيفات</span>';
     }).catch(function () { host.innerHTML = '<span class="hint">ما قدرت أحمّل التصنيفات، حدّث الصفحة</span>'; });
   }
   function upload(file) {
@@ -225,7 +259,7 @@
     var cfg = readCfg(codeNow());
     build(box, cfg);
     main.insertBefore(box, main.firstChild);
-    loadCats(box, cfg);
+    loadCats(box, cfg); dragWire(box);
     box.addEventListener('change', function (e) { var r = e.target.closest('.or'); if (r && e.target.matches('[data-show]')) r.classList.toggle('off', !e.target.checked); });
     box.addEventListener('input', function (e) {
       var t = e.target;
