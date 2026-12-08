@@ -350,13 +350,14 @@
       '</div><div class="fx-sh2"><h3>التطبيقات</h3></div><div class="fx-gl">' +
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="#FF5A6E" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>', 'rgba(255,90,110,.14)', 'التطبيقات المفضلة', 'التطبيقات اللي حفظتها', 'data-path="/iapps/favourite"') +
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CF0C0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', 'rgba(75,227,163,.14)', 'التطبيقات المثبتة', 'كل اللي ثبّته على جوالك', 'data-path="/iapps/installed"') +
-      lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>', 'rgba(150,110,255,.16)', 'تطبيقاتي', 'المكررة واللي رفعتها، ورفع ملف IPA', 'data-native="تطبيقاتي"') +
+      lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>', 'rgba(150,110,255,.16)', 'تطبيقاتي', 'المكررة واللي رفعتها، ورفع ملف IPA', 'data-path="/iapps/custom/index"') +
       '</div>' +
       (updUrl() ? '<div class="fx-sh2"><h3>تطبيق المتجر</h3></div><div class="fx-gl">' +
         lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CD4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', 'rgba(65,183,253,.14)', 'تحديث تطبيق المتجر', 'ثبّت آخر نسخة فوق الحالية بدون ما تحذفها', 'data-upd="1"') + '</div>' : '') +
       (cm.length ? '<div class="fx-sh2"><h3>تواصل معنا</h3></div><div class="fx-soc">' + cm.slice(0, 4).map(function (c) {
-        var u = String(c.prefix || '') + String(c.value || ''); if (!/^https?:|^tel:|^mailto:/.test(u)) u = 'https://' + u.replace(/^\/+/, '');
-        return '<a href="' + esc(u) + '" target="_blank" rel="noopener" class="external">' + (c.icon ? '<img src="' + esc(c.icon) + '" alt="">' : '') + '<span>' + esc(c.name || '') + '</span></a>';
+        var u = /^(https?:|tel:|mailto:)/.test(String(c.value || '')) ? String(c.value) : String(c.prefix || '') + String(c.value || ''); if (!/^https?:|^tel:|^mailto:/.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+        var ic = String(c.icon || ''), m = /src=["']([^"']+)["']/.exec(ic), src = m ? m[1] : (/^(https?:\/\/|\/)[^<\s]+$/.test(ic) ? ic : '');
+        return '<a href="' + esc(u) + '" target="_blank" rel="noopener" class="external">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '<span>' + esc(c.name || '') + '</span></a>';
       }).join('') + '</div>' : '') +
       '<div class="fx-sh2"><h3>التفضيلات</h3></div>';
     var title2 = pc.querySelector('.iappcloud-page-title');
