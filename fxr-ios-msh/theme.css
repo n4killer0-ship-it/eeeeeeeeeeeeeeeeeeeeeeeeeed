@@ -765,3 +765,5 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .pd .pd-note ul li{margin:2px 0}
 .pd .pd-note.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.3)}
 .pd .pd-p{margin:16px 0 4px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
+
+#fx-prof .fx-busy{opacity:.55;transform:scale(.985);transition:opacity .15s,transform .15s}

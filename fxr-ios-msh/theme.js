@@ -139,7 +139,12 @@
   function store(n) { var a = vueApp(), p = a && a.config.globalProperties.$pinia; return p && p._s.get(n); }
   function val(x) { return x && typeof x === 'object' && 'value' in x ? x.value : x; }
   function hubBase() { var p = location.pathname, i = p.indexOf('/subscribers-hub'); return (i >= 0 ? p.slice(0, i) : '/ar') + '/subscribers-hub'; }
-  function goPath(p) { location.href = hubBase() + p; }
+  function goPath(p, el) {
+    var url = hubBase() + p, ap = document.getElementById('app'), va = ap && ap.__vue_app__, IN = va && va.config.globalProperties.$inertia;
+    if (el) { el.classList.add('fx-busy'); setTimeout(function () { el.classList.remove('fx-busy'); }, 4000); }
+    if (IN && IN.visit) { try { IN.visit(url, { onFinish: function () { if (el) el.classList.remove('fx-busy'); } }); return; } catch (e) {} }
+    location.href = url;
+  }
   function tab(i) { var t = document.querySelectorAll('.tabbar a, .toolbar-bottom a'); if (t[i]) t[i].click(); }
   var TOAST;
   function toast(m) {
@@ -370,7 +375,7 @@
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute('data-upd')) return doUpdate();
     if (t.hasAttribute('data-copy')) return copyTxt(t.getAttribute('data-copy'));
-    if (t.hasAttribute('data-path')) return goPath(t.getAttribute('data-path'));
+    if (t.hasAttribute('data-path')) return goPath(t.getAttribute('data-path'), t);
     var box = document.getElementById('fx-prof'), blk = box && box.__nat && box.__nat.block, word = t.getAttribute('data-native');
     var it = blk && [].filter.call(blk.querySelectorAll('.item-content, a, li'), function (x) { return x.textContent.trim().indexOf(word) === 0 || (x.querySelector && x.querySelector('.item-title') && x.querySelector('.item-title').textContent.trim() === word); }).pop();
     if (it) { blk.style.display = ''; it.click(); setTimeout(function () { blk.style.setProperty('display', 'none', 'important'); }, 50); } else toast('افتحها من قائمة التطبيقات');
