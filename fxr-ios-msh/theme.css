@@ -767,3 +767,12 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .pd .pd-p{margin:16px 0 4px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
 
 #fx-prof .fx-busy{opacity:.55;transform:scale(.985);transition:opacity .15s,transform .15s}
+
+#fx-dlg .fx-lst{display:grid;gap:10px}
+#fx-dlg .fx-empty{padding:28px 10px;text-align:center;font-size:13.5px;line-height:1.8;color:rgba(255,255,255,.6)}
+#fx-dlg .fx-pay{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+#fx-dlg .fx-pay b{display:block;font-size:14px;color:#fff}
+#fx-dlg .fx-pay small{display:block;font-size:11.5px;color:rgba(255,255,255,.55);margin-top:2px}
+#fx-dlg .fx-pay-r{text-align:left;flex:none}
+#fx-dlg .fx-pay-r i{font-style:normal;font-size:11px;color:rgba(255,255,255,.6)}
+#fx-dlg .fx-pay-r span{display:inline-block;margin-top:4px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(65,183,253,.14);color:#BFE6FF}
