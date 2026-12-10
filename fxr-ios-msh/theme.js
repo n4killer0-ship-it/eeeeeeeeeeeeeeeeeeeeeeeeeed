@@ -192,13 +192,17 @@
   }
   function firstLine(t) { var L = String(t || '').split('\n').map(function (l) { return l.replace(/\*\*/g, '').replace(/^[•✦●▪◆]\s*/, '').trim(); }).filter(Boolean); return L[1] && /:$/.test(L[0]) ? L[1] : (L[0] || ''); }
   function dateAr(iso) {
-    var d = new Date(iso); if (isNaN(d)) return null;
+    if (!iso) return null;
+    var raw = String(iso).trim(), d = new Date(raw);
+    if (isNaN(d)) d = new Date(raw.replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(:\d{2})?).*$/, '$1T$2'));
+    if (isNaN(d) && /^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/.test(raw)) { var q = raw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); d = new Date(+q[1], q[2] - 1, +q[3]); }
+    if (isNaN(d)) return { full: raw, short: raw, rel: raw };
     var days = Math.floor((Date.now() - d.getTime()) / 864e5), rel = days <= 0 ? 'اليوم' : days === 1 ? 'أمس' : days === 2 ? 'قبل يومين' : days < 11 ? 'قبل ' + days + ' أيام' : days < 30 ? 'قبل ' + days + ' يوم' : '';
     var full; try { full = d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { full = d.toISOString().slice(0, 10); }
     var sh; try { sh = d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'short' }); } catch (e) { sh = full; }
     return { full: full, short: sh, rel: rel };
   }
-  function short(a) { return { u: a.uuid, n: a.name, i: a.image, s: a.rowSize, b: a.bundle, v: a.version, z: a.size, up: a.updatedAt || a.updated_at || '', d: descText(a.description), t: Date.now() }; }
+  function short(a) { return { u: a.uuid, n: a.name, i: a.image, s: a.rowSize, b: a.bundle, v: a.version, z: a.size, up: a.updatedAt || a.updated_at || a.lastUpdate || a.last_update || a.updated || '', d: descText(a.description), t: Date.now() }; }
   function findApp(name) {
     var c = acache()[name]; if (c && Date.now() - c.t < 6 * 3600e3) return Promise.resolve(c);
     if (!window.axios || !window.route) return Promise.resolve(null);
@@ -210,7 +214,7 @@
   }
   function rowHTML(a, desc) {
     APPS[a.u] = a;
-    return '<div class="fx-ar" data-u="' + esc(a.u) + '"><img class="fx-ai" src="' + esc(a.i) + '" alt="" loading="lazy"><div class="fx-at"><b>' + esc(a.n) + '</b><small>' + esc(desc || firstLine(a.d)) + '</small></div>' +
+    return '<div class="fx-ar" data-u="' + esc(a.u) + '"><img class="fx-ai" src="' + esc(a.i) + '" alt="" loading="lazy"><div class="fx-at"><b>' + esc(a.n) + '</b><small>' + esc(desc || firstLine(a.d)) + '</small>' + (function () { var U = a.up ? dateAr(a.up) : null; return U ? '<i class="fx-up">آخر تحديث: ' + esc(U.rel || U.short) + '</i>' : ''; })() + '</div>' +
       '<button type="button" class="fx-dup" data-act="dup" aria-label="تكرار ' + esc(a.n) + '">' + I.dup + '</button><button type="button" class="fx-ins" data-act="ins">تثبيت</button></div>';
   }
   function skRows(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="fx-ar sk"><span class="fx-ai"></span><div class="fx-at"><b>.</b><small>.</small></div></div>'; return h; }
@@ -259,12 +263,74 @@
     D.querySelector('[data-go]').addEventListener('click', function () {
       var b = this; if (b.disabled) return; b.disabled = true; b.textContent = 'جاري التكرار…';
       var f = {}; [].forEach.call(D.querySelectorAll('input'), function (x) { f[x.name] = x.value.trim(); });
-      window.axios.post(window.route('subscriber.iapps.duplicate', { iapp: a.u }), f).then(function () {
-        dlgClose(); toast('تم تكرار التطبيق ✓ تلقاه في «تطبيقاتي»');
+      window.axios.post(window.route('subscriber.iapps.duplicate', { iapp: a.u }), f).then(function (res) {
+        b.textContent = 'تم التكرار ✓ يتجهز للتثبيت…';
+        var got = res && res.data && res.data.response; got = got && got.uuid ? got : null;
+        (got ? Promise.resolve(got) : findCustom(f)).then(function (c) {
+          if (!c) { dlgClose(); toast('تم التكرار ✓ ثبّته من «تطبيقاتي»'); return; }
+          installCustom({ uuid: c.uuid, name: c.name || f.name, size: c.size }, b, function () { dlgClose(); });
+        });
       }).catch(function (e) {
         var m = e && e.response && e.response.data && e.response.data.message; b.disabled = false; b.textContent = 'تكرار'; toast(m || 'ما تم التكرار، جرّب مرة ثانية');
       });
     });
+  }
+  /* التطبيقات المكررة والمرفوعة (custom) */
+  function customList(n) {
+    return window.axios.get(window.route('subscriber.iapps.custom.index', { page: 1, perPage: n || 30 })).then(function (r) {
+      return (r.data && r.data.response && r.data.response.data) || [];
+    });
+  }
+  function findCustom(f) {
+    var tries = 0;
+    return new Promise(function (ok) {
+      (function look() {
+        customList(15).then(function (arr) {
+          var hit = arr.filter(function (c) { return f.bundle && c.bundle === f.bundle; })[0] || arr.filter(function (c) { return c.name === f.name; })[0];
+          if (hit || ++tries > 3) ok(hit || null); else setTimeout(look, 1200);
+        }).catch(function () { if (++tries > 3) ok(null); else setTimeout(look, 1200); });
+      })();
+    });
+  }
+  var CUSTOM_BUSY = null;
+  function installCustom(c, btn, done) {
+    var reset = function (t) { if (btn) { btn.disabled = false; btn.textContent = t || 'تثبيت'; } };
+    if (!window.IappcloudChannel) { reset(); if (done) done(); toast('التثبيت يشتغل من داخل تطبيق فكسر'); return; }
+    var sig = window.iappSigning, cur = sig && sig.getIappUuid && val(sig.getIappUuid());
+    if (CUSTOM_BUSY || cur) { reset(); toast('فيه تطبيق يتجهز الحين، انتظر يخلص وبعدين ثبّت'); return; }
+    CUSTOM_BUSY = c.uuid;
+    var t0 = Date.now(), sz = parseFloat(c.size) || 10;
+    if (btn) { btn.disabled = true; btn.textContent = 'يتجهز للتثبيت 0%'; }
+    var tick = setInterval(function () { if (btn) btn.textContent = 'يتجهز للتثبيت ' + Math.min(99, Math.round((Date.now() - t0) / 1000 / (0.8 * sz) * 100)) + '%'; }, 700);
+    var A = auth();
+    window.axios.post(window.route('api.subscriber.iapps.custom.install', { customIapp: c.uuid, subscriptionUuid: A.uuid })).then(function (r) {
+      var u = r && r.data && r.data.response && r.data.response.plistURL;
+      clearInterval(tick); CUSTOM_BUSY = null;
+      if (!u) throw 0;
+      reset('تثبيت'); if (done) done();
+      toast('وافق على «تثبيت» في الرسالة');
+      window.location.href = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(u);
+    }).catch(function () { clearInterval(tick); CUSTOM_BUSY = null; reset('جرّب مرة ثانية'); toast('ما قدرت أجهز التطبيق، جرّب مرة ثانية'); });
+  }
+  function myAppsSheet() {
+    var D = dlg('<div class="sh-hd"><div class="sh-grab"></div><button type="button" class="sh-x" aria-label="إغلاق">✕</button>' +
+      '<div class="sh-top"><div class="sh-nm"><b>تطبيقاتي</b><small>التطبيقات المكررة واللي رفعتها</small></div></div></div>' +
+      '<div class="sh-bd"><div class="fx-homel fx-lst fx-my">' + skRows(3) + '</div></div>' +
+      '<div class="sh-ft"><button type="button" class="sh-pay" data-up style="background:rgba(255,255,255,.12);color:#fff!important">رفع تطبيق (ملف IPA أو رابط)</button></div>');
+    var box = D.querySelector('.fx-my'), L = {};
+    D.querySelector('[data-up]').addEventListener('click', function () { dlgClose(); setTimeout(function () { openNative('تطبيقاتي'); }, 380); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ci]'); if (!b || b.disabled) return;
+      var c = L[b.getAttribute('data-ci')]; if (c) installCustom(c, b);
+    });
+    customList(50).then(function (arr) {
+      if (!arr.length) { box.innerHTML = '<div class="fx-empty">ما عندك تطبيقات مكررة أو مرفوعة للحين. كرر أي تطبيق من زر التكرار جنب «تثبيت».</div>'; return; }
+      box.innerHTML = arr.map(function (c) {
+        L[c.uuid] = c;
+        return '<div class="fx-ar"><img class="fx-ai" src="' + esc(c.image || '/default-app-icon.png') + '" alt="" loading="lazy"><div class="fx-at"><b>' + esc(c.name) + '</b><small dir="ltr" style="text-align:right">' + esc(c.bundle || '') + '</small>' +
+          '<i class="fx-up">' + esc([c.version ? 'v' + c.version : '', c.size || ''].filter(Boolean).join(' · ')) + '</i></div><button type="button" class="fx-ins" data-ci="' + esc(c.uuid) + '">تثبيت</button></div>';
+      }).join('');
+    }).catch(function () { box.innerHTML = '<div class="fx-empty">ما قدرت أجيب تطبيقاتك، جرّب مرة ثانية.</div>'; });
   }
   function details(a) {
     var U = a.up ? dateAr(a.up) : null;
@@ -379,7 +445,7 @@
       '</div><div class="fx-sh2"><h3>التطبيقات</h3></div><div class="fx-gl">' +
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="#FF5A6E" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>', 'rgba(255,90,110,.14)', 'التطبيقات المفضلة', 'التطبيقات اللي حفظتها', 'data-list="favourite"') +
       lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CF0C0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', 'rgba(75,227,163,.14)', 'التطبيقات المثبتة', 'كل اللي ثبّته على جوالك', 'data-native="التطبيقات المثبتة"') +
-      lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>', 'rgba(150,110,255,.16)', 'تطبيقاتي', 'المكررة واللي رفعتها، ورفع ملف IPA', 'data-native="تطبيقاتي"') +
+      lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>', 'rgba(150,110,255,.16)', 'تطبيقاتي', 'المكررة واللي رفعتها، ورفع ملف IPA', 'data-my="1"') +
       '</div>' +
       (updUrl() ? '<div class="fx-sh2"><h3>تطبيق المتجر</h3></div><div class="fx-gl">' +
         lk('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7CD4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>', 'rgba(65,183,253,.14)', 'تحديث تطبيق المتجر', 'ثبّت آخر نسخة فوق الحالية بدون ما تحذفها', 'data-upd="1"') + '</div>' : '') +
@@ -395,16 +461,31 @@
     var bt = [].filter.call(pc.querySelectorAll('.block-title'), function (b) { return /التفضيلات/.test(b.textContent); })[0]; if (bt) bt.style.setProperty('display', 'none', 'important');
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('#fx-prof [data-copy], #fx-prof [data-path], #fx-prof [data-native], #fx-prof [data-upd], #fx-prof [data-list]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('#fx-prof [data-copy], #fx-prof [data-path], #fx-prof [data-native], #fx-prof [data-upd], #fx-prof [data-list], #fx-prof [data-my]'); if (!t) return;
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute('data-upd')) return doUpdate();
     if (t.hasAttribute('data-copy')) return copyTxt(t.getAttribute('data-copy'));
     if (t.hasAttribute('data-path')) return goPath(t.getAttribute('data-path'), t);
     if (t.hasAttribute('data-list')) return listSheet(t.getAttribute('data-list'));
-    var box = document.getElementById('fx-prof'), blk = box && box.__nat && box.__nat.block, word = t.getAttribute('data-native');
-    var it = blk && ([].filter.call(blk.querySelectorAll('.item-content'), function (x) { return x.textContent.indexOf(word) >= 0; })[0] || [].filter.call(blk.querySelectorAll('a, li'), function (x) { return x.textContent.indexOf(word) >= 0; }).pop());
-    if (it) { blk.style.display = ''; it.click(); setTimeout(function () { blk.style.setProperty('display', 'none', 'important'); }, 50); } else toast('افتحها من قائمة التطبيقات');
+    if (t.hasAttribute('data-my')) return myAppsSheet();
+    openNative(t.getAttribute('data-native'));
   }, true);
+  /* يفتح نافذة أصلية من القائمة المخفية، ويطلّعها لجذر التطبيق لو انفتحت داخل القسم المخفي */
+  function openNative(word) {
+    var box = document.getElementById('fx-prof'), blk = box && box.__nat && box.__nat.block;
+    var it = blk && ([].filter.call(blk.querySelectorAll('.item-content'), function (x) { return x.textContent.indexOf(word) >= 0; })[0] || [].filter.call(blk.querySelectorAll('a, li'), function (x) { return x.textContent.indexOf(word) >= 0; }).pop());
+    if (!it) { toast('افتحها من قائمة التطبيقات'); return; }
+    var root = document.getElementById('framework7-root') || document.querySelector('.framework7-root') || document.body, K = ['position', 'visibility', 'height', 'overflow'];
+    blk.style.setProperty('display', 'block', 'important'); blk.style.setProperty('position', 'absolute', 'important'); blk.style.setProperty('visibility', 'hidden', 'important'); blk.style.setProperty('height', '0', 'important'); blk.style.setProperty('overflow', 'hidden', 'important');
+    it.click();
+    var n = 0;
+    (function chk() {
+      var p = blk.querySelector('.popup, .sheet-modal');
+      if (p) { root.appendChild(p); p.style.visibility = 'visible'; }
+      if (!p && ++n < 30) setTimeout(chk, 60);
+      else setTimeout(function () { K.forEach(function (k) { blk.style.removeProperty(k); }); blk.style.setProperty('display', 'none', 'important'); }, 120);
+    })();
+  }
 
   /* ===== الإشعار المنبثق ===== */
   /* ===== تحديث تطبيق المتجر من الداخل ===== */
