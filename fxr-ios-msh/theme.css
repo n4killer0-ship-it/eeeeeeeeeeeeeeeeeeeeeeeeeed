@@ -794,3 +794,4 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 #fx-dlg .fx-sq input{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:46px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font:500 16px/46px inherit!important;padding:0 42px 0 14px!important;margin:0!important;box-shadow:none!important}
 #fx-dlg .fx-sq input:focus{border-color:rgba(65,183,253,.65)!important;background:rgba(255,255,255,.12)!important}
 #fx-dlg .fx-sq input::placeholder{color:rgba(255,255,255,.5)}
+#fx-dlg .fx-sq .fx-sq-x{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;height:44px!important;background:none!important;color:#7CD4FF!important;font:600 15px inherit!important;padding:0 4px!important;margin:0!important;border:0!important;box-shadow:none!important}
