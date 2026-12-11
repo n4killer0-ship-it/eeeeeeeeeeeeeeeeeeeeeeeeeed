@@ -788,3 +788,9 @@ html.fx-sheet-lock .page-content{overflow:hidden!important}
 .fx-sq input:focus{border-color:rgba(65,183,253,.6);background:rgba(255,255,255,.1)}
 .fx-sq input::-webkit-search-cancel-button{-webkit-appearance:none}
 .fx-sq-x{flex:0 0 auto;height:44px;border:0;background:none;color:#7CD4FF;font:600 15px inherit;padding:0 4px;cursor:pointer}
+#fx-dlg .fx-lst{grid-template-columns:minmax(0,1fr)}
+#fx-dlg .fx-lst>*{min-width:0}
+#fx-dlg .fx-sq{width:100%}
+#fx-dlg .fx-sq input{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:46px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font:500 16px/46px inherit!important;padding:0 42px 0 14px!important;margin:0!important;box-shadow:none!important}
+#fx-dlg .fx-sq input:focus{border-color:rgba(65,183,253,.65)!important;background:rgba(255,255,255,.12)!important}
+#fx-dlg .fx-sq input::placeholder{color:rgba(255,255,255,.5)}
